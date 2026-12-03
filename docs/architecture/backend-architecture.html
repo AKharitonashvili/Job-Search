@@ -17,7 +17,7 @@
 <body>
 <div class="container" id="report-container">
   <header class="header">
-    <div class="title-wrap"><span class="pulse" aria-hidden="true"></span><div><h1>Job-Search · Backend Architecture</h1><div class="subtitle">Target MVP topology · Angular + NestJS + Prisma + PostgreSQL · solid = present foundation, dashed = planned wiring</div></div></div>
+    <div class="title-wrap"><span class="pulse" aria-hidden="true"></span><div><h1>Job-Search · Backend Architecture</h1><div class="subtitle">MVP topology · Angular + NestJS + Prisma + PostgreSQL · solid = implemented local path, dashed = planned hosted features</div></div></div>
     <div class="toolbar" aria-label="Export diagram"><button class="toolbar-toggle" type="button" aria-label="Show export options" aria-expanded="false" onclick="toggleToolbar()">⋯</button><div class="toolbar-actions"><button type="button" onclick="copyAsImage()">📋 Copy</button><button type="button" onclick="downloadPNG()">🖼️ PNG</button><button type="button" onclick="downloadPDF()">📄 PDF</button></div></div>
   </header>
 
@@ -25,7 +25,7 @@
     <div class="diagram-scroll">
       <svg class="diagram" viewBox="0 0 1440 900" role="img" aria-labelledby="diagram-title diagram-desc" xmlns="http://www.w3.org/2000/svg">
         <title id="diagram-title">Job-Search target backend architecture</title>
-        <desc id="diagram-desc">Angular clients call a NestJS REST API. Planned Nest providers call Prisma Client, which connects to either Neon PostgreSQL in production or a Docker PostgreSQL container locally. Security, account roles, applications, jobs, and companies are shown.</desc>
+        <desc id="diagram-desc">Angular clients call a NestJS REST API. The jobs service queries Prisma Client and local Docker PostgreSQL. Neon production hosting, authentication, applications, and employer workflows remain planned.</desc>
         <defs>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1e293b" stroke-width=".55"/></pattern>
           <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 10 4 0 8Z" fill="#64748b"/></marker>
@@ -41,9 +41,9 @@
           <path d="M690 220V250H475V278" stroke="#34d399" stroke-width="2" marker-end="url(#arrow)"/>
           <path d="M690 220V250H850V278" stroke="#34d399" stroke-width="2" marker-end="url(#arrow)"/>
           <path d="M625 410H665" stroke="#34d399" stroke-width="2" marker-end="url(#arrow)"/>
-          <path d="M850 544V592" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-plan)"/>
+          <path d="M850 544V592" stroke="#34d399" stroke-width="2" marker-end="url(#arrow)"/>
           <path d="M1010 620H1148V260H1170" stroke="#a78bfa" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-plan)"/>
-          <path d="M1010 658H1147V594H1170" stroke="#a78bfa" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-plan)"/>
+          <path d="M1010 658H1147V594H1170" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrow)"/>
         </g>
 
         <!-- Hosting boundaries -->
@@ -78,7 +78,7 @@
           <text x="335" y="304" fill="#6ee7b7" font-size="10" font-weight="700">HTTP CONTROLLERS</text><text x="335" y="322" fill="#94a3b8" font-size="7">Parse request · call service · return JSON</text>
           <line x1="335" y1="337" x2="605" y2="337" stroke="#315344"/>
           <text x="337" y="360" fill="#e2e8f0" font-size="8">AuthController</text><text x="587" y="360" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="350" y="376" fill="#94a3b8" font-size="7">register · login · refresh · logout</text>
-          <text x="337" y="403" fill="#e2e8f0" font-size="8">JobsController</text><text x="587" y="403" fill="#34d399" font-size="6.5" text-anchor="end">PLACEHOLDER EXISTS</text><text x="350" y="419" fill="#94a3b8" font-size="7">GET list exists · returns empty data</text>
+          <text x="337" y="403" fill="#e2e8f0" font-size="8">JobsController</text><text x="587" y="403" fill="#34d399" font-size="6.5" text-anchor="end">DATABASE-BACKED</text><text x="350" y="419" fill="#94a3b8" font-size="7">GET list · published jobs · page / limit</text>
           <text x="337" y="446" fill="#e2e8f0" font-size="8">ApplicationsController</text><text x="587" y="446" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="350" y="462" fill="#94a3b8" font-size="7">apply · list mine · withdraw · review status</text>
           <text x="337" y="489" fill="#e2e8f0" font-size="8">CompaniesController</text><text x="587" y="489" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="350" y="505" fill="#94a3b8" font-size="7">company profile · memberships</text>
           <text x="337" y="530" fill="#94a3b8" font-size="6.5">GET /health works independently of database</text>
@@ -90,7 +90,7 @@
           <text x="685" y="304" fill="#6ee7b7" font-size="10" font-weight="700">FEATURE MODULES + PROVIDERS</text><text x="685" y="322" fill="#94a3b8" font-size="7">Services hold business rules and database operations</text>
           <line x1="685" y1="337" x2="1020" y2="337" stroke="#315344"/>
           <text x="688" y="361" fill="#e2e8f0" font-size="8">Auth / Users</text><text x="1018" y="361" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="701" y="377" fill="#94a3b8" font-size="7">password hash · token rotation · profiles</text>
-          <text x="688" y="405" fill="#e2e8f0" font-size="8">Jobs</text><text x="1018" y="405" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="701" y="421" fill="#94a3b8" font-size="7">publish · ownership · search · pagination ≤ 50</text>
+          <text x="688" y="405" fill="#e2e8f0" font-size="8">Jobs</text><text x="1018" y="405" fill="#34d399" font-size="6.5" text-anchor="end">LIST READ WIRED</text><text x="701" y="421" fill="#94a3b8" font-size="7">published + open · page ≤ 50 · filters planned</text>
           <text x="688" y="449" fill="#e2e8f0" font-size="8">Applications</text><text x="1018" y="449" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="701" y="465" fill="#94a3b8" font-size="7">candidate-only access · employer review status</text>
           <text x="688" y="493" fill="#e2e8f0" font-size="8">Companies / Admin</text><text x="1018" y="493" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="701" y="509" fill="#94a3b8" font-size="7">company members · moderation</text>
           <text x="688" y="531" fill="#94a3b8" font-size="6.5">Nest modules register controllers and injectable services</text>
@@ -108,7 +108,7 @@
         <g class="svg-label">
           <rect x="665" y="592" width="375" height="144" rx="7" fill="#0f172a"/><rect x="665" y="592" width="375" height="144" rx="7" fill="rgba(120,53,15,.22)" stroke="#fbbf24" stroke-width="1.3"/>
           <text x="685" y="618" fill="#fcd34d" font-size="9" font-weight="700">PRISMA · DATA ACCESS + SCHEMA WORKFLOW</text>
-          <text x="687" y="644" fill="#e2e8f0" font-size="7.5">Prisma Client · generated, typed query API</text><text x="687" y="661" fill="#e2e8f0" font-size="7.5">PrismaPg adapter · PostgreSQL driver connection</text><text x="687" y="678" fill="#e2e8f0" font-size="7.5">schema.prisma · models, relations, constraints</text><text x="687" y="695" fill="#e2e8f0" font-size="7.5">migration.sql · repeatable database changes</text><text x="687" y="718" fill="#34d399" font-size="6.5">SCHEMA · INITIAL MIGRATION · SEED EXIST</text>
+          <text x="687" y="644" fill="#e2e8f0" font-size="7.5">PrismaService · lifecycle-managed Nest provider</text><text x="687" y="661" fill="#e2e8f0" font-size="7.5">PrismaPg adapter · PostgreSQL driver connection</text><text x="687" y="678" fill="#e2e8f0" font-size="7.5">schema.prisma · models, relations, constraints</text><text x="687" y="695" fill="#e2e8f0" font-size="7.5">migration.sql · repeatable database changes</text><text x="687" y="718" fill="#34d399" font-size="6.5">JOBSERVICE → LOCAL POSTGRES WIRED</text>
         </g>
 
         <!-- Hosted and local databases -->
@@ -132,14 +132,14 @@
           <rect x="1049" y="650" width="107" height="18" rx="4" fill="#020617"/><text x="1102" y="662" fill="#c4b5fd">DATABASE_URL · local</text>
           <rect x="708" y="240" width="124" height="17" rx="4" fill="#020617"/><text x="770" y="252" fill="#6ee7b7">route → feature module</text>
           <rect x="605" y="377" width="82" height="18" rx="4" fill="#020617"/><text x="646" y="389" fill="#6ee7b7">inject service</text>
-          <rect x="859" y="554" width="99" height="17" rx="4" fill="#020617"/><text x="908" y="566" fill="#fbbf24">planned Prisma call</text>
+          <rect x="859" y="554" width="116" height="17" rx="4" fill="#020617"/><text x="917" y="566" fill="#6ee7b7">JobsService → Prisma</text>
         </g>
 
         <!-- Legend is below every boundary. -->
         <g class="legend" transform="translate(44 844)">
           <text x="0" y="0" fill="#64748b" font-size="7" font-weight="700" letter-spacing="1.2">LEGEND</text>
           <line x1="65" y1="-3" x2="104" y2="-3" stroke="#34d399" stroke-width="2"/><text x="111" y="0" fill="#94a3b8" font-size="7">present / working foundation</text>
-          <line x1="300" y1="-3" x2="339" y2="-3" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 5"/><text x="346" y="0" fill="#94a3b8" font-size="7">planned data flow</text>
+          <line x1="300" y1="-3" x2="339" y2="-3" stroke="#a78bfa" stroke-width="2" stroke-dasharray="6 5"/><text x="346" y="0" fill="#94a3b8" font-size="7">planned hosted connection</text>
           <rect x="493" y="-12" width="27" height="15" rx="3" fill="none" stroke="#fbbf24" stroke-width="1" stroke-dasharray="5 3"/><text x="528" y="0" fill="#94a3b8" font-size="7">hosting / environment boundary</text>
           <line x1="763" y1="-3" x2="802" y2="-3" stroke="#fb7185" stroke-width="1.7" stroke-dasharray="4 4"/><text x="809" y="0" fill="#94a3b8" font-size="7">security policy / auth path</text>
           <text x="1390" y="0" fill="#64748b" font-size="7" text-anchor="end">MVP · ARCHITECTURE TARGET</text>
@@ -149,8 +149,8 @@
   </section>
 
   <section class="summary" aria-label="Architecture notes">
-    <article class="card"><h2><span class="dot live"></span>Built foundation</h2><p>Angular and NestJS start from Nx. Health check works. Docker Compose runs local PostgreSQL. Prisma schema, initial SQL migration, generated client, and seed script exist.</p></article>
-    <article class="card"><h2><span class="dot plan"></span>Next backend wiring</h2><p>Add a Prisma provider/service and register it in a Nest module. Then make public job search query published records instead of returning an empty array.</p></article>
+    <article class="card"><h2><span class="dot live"></span>Built foundation</h2><p>Angular and NestJS start from Nx. Health check works. Docker Compose runs local PostgreSQL. Prisma schema, migration, generated client, seed script, and database-backed published-job listing are in place.</p></article>
+    <article class="card"><h2><span class="dot plan"></span>Next backend work</h2><p>Add keyword, location, and workplace filters plus a job detail route. Then build employer job management, authentication, and applications.</p></article>
     <article class="card"><h2><span class="dot info"></span>Planned security boundary</h2><p>Authentication and ownership checks belong in the API. Angular can hide controls, but only server-side guards and service checks protect jobs and applicant data.</p></article>
   </section>
   <footer class="footer"><span>JOB-SEARCH · BACKEND MVP · TARGET ARCHITECTURE</span><span>Neon = hosted database · Docker PostgreSQL = local development · Render = planned API host</span></footer>

@@ -56,7 +56,7 @@ npm.cmd run dev
 
 If a command reports an error, stop there and fix it before entering the next command. In PowerShell, enter each line separately; do not paste the `>>` continuation prompts shown by the shell.
 
-The web app and API run as separate Nx targets. The terminal prints their local URLs. The API exposes `GET /api/health` for a quick availability check. Stop the apps with `Ctrl+C`; stop the database with:
+The web app and API run as separate Nx targets. The terminal prints their local URLs. The API exposes `GET /api/health` and `GET /api/jobs?page=1&limit=20`. The jobs endpoint returns published, non-expired jobs from PostgreSQL with pagination metadata; the seed adds a demo Angular Engineer listing. Stop the apps with `Ctrl+C`; stop the database with:
 
 ```powershell
 docker compose down
