@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Job-Search backend target architecture: Angular, NestJS, Prisma, PostgreSQL, and the MVP security boundaries.">
+  <title>Job-Search · Backend Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#020617;--panel:#0b1222;--edge:#243247;--text:#e2e8f0;--muted:#94a3b8;--frontend:#22d3ee;--backend:#34d399;--db:#a78bfa;--cloud:#fbbf24;--security:#fb7185;--external:#94a3b8;--planned:#fbbf24;--live:#34d399;font-family:"JetBrains Mono",Consolas,monospace}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#15213a 0,transparent 52%),var(--bg);color:var(--text);min-height:100vh}.container{max-width:1560px;margin:0 auto;padding:28px 32px 24px}.header{display:flex;align-items:flex-start;gap:24px;justify-content:space-between;margin-bottom:20px}.title-wrap{display:flex;gap:13px;align-items:flex-start}.pulse{width:11px;height:11px;border-radius:50%;margin-top:8px;background:#34d399;box-shadow:0 0 0 0 #34d39966;animation:pulse 2s infinite}@keyframes pulse{70%{box-shadow:0 0 0 8px #34d39900}100%{box-shadow:0 0 0 0 #34d39900}}h1{font-size:clamp(19px,3vw,27px);letter-spacing:-.04em;margin:0 0 7px;font-weight:600}.subtitle{font-size:10px;color:var(--muted);line-height:1.6}.toolbar{position:relative;flex:none}.toolbar-toggle,.toolbar-actions button{font-family:inherit;font-weight:500;font-size:11px;color:var(--text);border:1px solid #334155;background:#0f172a;border-radius:7px;cursor:pointer}.toolbar-toggle{font-size:18px;width:36px;height:34px;line-height:1}.toolbar-actions{display:none;position:absolute;right:0;top:42px;z-index:10;gap:6px;padding:7px;background:#0b1222;border:1px solid #334155;border-radius:8px;box-shadow:0 10px 30px #0008}.toolbar-actions.open{display:flex}.toolbar-actions button{padding:8px 10px;white-space:nowrap}.toolbar-actions button:hover,.toolbar-toggle:hover{border-color:#64748b;background:#172033}.diagram-card{background:linear-gradient(145deg,#0b1222,#070d19);border:1px solid #243247;border-radius:13px;overflow:hidden;box-shadow:0 22px 70px #0004}.diagram-scroll{overflow-x:auto}.diagram{display:block;width:100%;min-width:1050px;height:auto}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}.card{background:#0b1222;border:1px solid #1e293b;border-radius:10px;padding:15px 16px;min-height:112px}.card h2{display:flex;align-items:center;gap:8px;margin:0 0 9px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:600}.card p{font-size:9px;line-height:1.75;color:#aab6c6;margin:0}.dot{width:7px;height:7px;border-radius:50%;display:inline-block}.dot.live{background:var(--live)}.dot.plan{background:var(--planned)}.dot.info{background:var(--frontend)}.footer{display:flex;justify-content:space-between;gap:14px;margin-top:16px;padding-top:12px;border-top:1px solid #1e293b;color:#64748b;font-size:8px;letter-spacing:.04em}.legend{font-family:inherit}.svg-label{font-family:inherit}@media(max-width:760px){.container{padding:20px 14px}.header{gap:12px}.summary{grid-template-columns:1fr}.card{min-height:0}.footer{display:block;line-height:1.8}.diagram{min-width:1000px}}@media print{body{background:#020617!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.container{max-width:none;padding:16px}.toolbar{display:none!important}.diagram-card,.card{break-inside:avoid}.diagram{min-width:0}}
+  </style>
+</head>
+<body>
+<div class="container" id="report-container">
+  <header class="header">
+    <div class="title-wrap"><span class="pulse" aria-hidden="true"></span><div><h1>Job-Search · Backend Architecture</h1><div class="subtitle">Target MVP topology · Angular + NestJS + Prisma + PostgreSQL · solid = present foundation, dashed = planned wiring</div></div></div>
+    <div class="toolbar" aria-label="Export diagram"><button class="toolbar-toggle" type="button" aria-label="Show export options" aria-expanded="false" onclick="toggleToolbar()">⋯</button><div class="toolbar-actions"><button type="button" onclick="copyAsImage()">📋 Copy</button><button type="button" onclick="downloadPNG()">🖼️ PNG</button><button type="button" onclick="downloadPDF()">📄 PDF</button></div></div>
+  </header>
+
+  <section class="diagram-card" aria-label="Architecture diagram">
+    <div class="diagram-scroll">
+      <svg class="diagram" viewBox="0 0 1440 900" role="img" aria-labelledby="diagram-title diagram-desc" xmlns="http://www.w3.org/2000/svg">
+        <title id="diagram-title">Job-Search target backend architecture</title>
+        <desc id="diagram-desc">Angular clients call a NestJS REST API. Planned Nest providers call Prisma Client, which connects to either Neon PostgreSQL in production or a Docker PostgreSQL container locally. Security, account roles, applications, jobs, and companies are shown.</desc>
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1e293b" stroke-width=".55"/></pattern>
+          <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 10 4 0 8Z" fill="#64748b"/></marker>
+          <marker id="arrow-plan" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 10 4 0 8Z" fill="#fbbf24"/></marker>
+          <marker id="arrow-auth" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 10 4 0 8Z" fill="#fb7185"/></marker>
+        </defs>
+        <rect width="1440" height="900" fill="#020617"/>
+        <rect width="1440" height="900" fill="url(#grid)" opacity=".72"/>
+
+        <!-- Links are intentionally painted before the opaque component backplates. -->
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M235 275H274V185H315" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M690 220V250H475V278" stroke="#34d399" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M690 220V250H850V278" stroke="#34d399" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M625 410H665" stroke="#34d399" stroke-width="2" marker-end="url(#arrow)"/>
+          <path d="M850 544V592" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-plan)"/>
+          <path d="M1010 620H1148V260H1170" stroke="#a78bfa" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-plan)"/>
+          <path d="M1010 658H1147V594H1170" stroke="#a78bfa" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-plan)"/>
+        </g>
+
+        <!-- Hosting boundaries -->
+        <rect x="285" y="94" width="820" height="708" rx="12" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="8 5" opacity=".72"/>
+        <text x="305" y="117" fill="#fbbf24" font-size="8" font-weight="600" letter-spacing="1.5">RENDER · API WEB SERVICE (DEMO HOST)</text>
+        <rect x="1158" y="103" width="250" height="305" rx="12" fill="none" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="8 5" opacity=".72"/>
+        <text x="1176" y="126" fill="#a78bfa" font-size="8" font-weight="600" letter-spacing="1.3">PRODUCTION DATA</text>
+        <rect x="1158" y="431" width="250" height="324" rx="12" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="8 5" opacity=".72"/>
+        <text x="1176" y="454" fill="#94a3b8" font-size="8" font-weight="600" letter-spacing="1.3">LOCAL DEVELOPMENT</text>
+
+        <!-- Frontend and shared contract -->
+        <g class="svg-label">
+          <rect x="40" y="205" width="195" height="142" rx="7" fill="#0f172a"/><rect x="40" y="205" width="195" height="142" rx="7" fill="rgba(8,51,68,.55)" stroke="#22d3ee" stroke-width="1.5"/>
+          <text x="137.5" y="232" fill="#e2e8f0" font-size="12" font-weight="600" text-anchor="middle">Angular Web</text><text x="137.5" y="252" fill="#94a3b8" font-size="8" text-anchor="middle">job seekers · employers</text><text x="137.5" y="277" fill="#67e8f9" font-size="8" text-anchor="middle">Search · profiles · dashboard</text><text x="137.5" y="298" fill="#64748b" font-size="7" text-anchor="middle">apps/web · Cloudflare Pages</text><text x="137.5" y="326" fill="#34d399" font-size="7" font-weight="600" text-anchor="middle">FOUNDATION EXISTS</text>
+          <rect x="63" y="385" width="150" height="71" rx="6" fill="#0f172a"/><rect x="63" y="385" width="150" height="71" rx="6" fill="rgba(30,41,59,.6)" stroke="#94a3b8" stroke-width="1.2"/>
+          <text x="138" y="411" fill="#e2e8f0" font-size="9" font-weight="600" text-anchor="middle">Nx workspace</text><text x="138" y="430" fill="#94a3b8" font-size="7" text-anchor="middle">apps/web · apps/api</text><text x="138" y="444" fill="#94a3b8" font-size="7" text-anchor="middle">libs/shared-types</text>
+          <text x="251" y="263" fill="#67e8f9" font-size="7" text-anchor="middle">HTTPS · JSON</text><text x="251" y="277" fill="#64748b" font-size="6.5" text-anchor="middle">REST requests</text>
+        </g>
+
+        <!-- API bootstrap -->
+        <g class="svg-label">
+          <rect x="315" y="137" width="760" height="83" rx="7" fill="#0f172a"/><rect x="315" y="137" width="760" height="83" rx="7" fill="rgba(6,78,59,.45)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="337" y="163" fill="#6ee7b7" font-size="10" font-weight="700">NestJS REST API · apps/api</text>
+          <text x="337" y="184" fill="#cbd5e1" font-size="8">main.ts: global /api prefix · CORS allowlist · listen on API_PORT</text>
+          <text x="337" y="202" fill="#94a3b8" font-size="7">Node.js service · Render runs the API; first request may wake a free instance</text>
+          <rect x="929" y="154" width="125" height="25" rx="12" fill="#064e3b" stroke="#34d399" stroke-width="1"/><text x="991.5" y="170" fill="#a7f3d0" font-size="7" font-weight="700" text-anchor="middle">RUNNING FOUNDATION</text>
+        </g>
+
+        <!-- Controllers -->
+        <g class="svg-label">
+          <rect x="315" y="278" width="310" height="266" rx="7" fill="#0f172a"/><rect x="315" y="278" width="310" height="266" rx="7" fill="rgba(6,78,59,.35)" stroke="#34d399" stroke-width="1.4"/>
+          <text x="335" y="304" fill="#6ee7b7" font-size="10" font-weight="700">HTTP CONTROLLERS</text><text x="335" y="322" fill="#94a3b8" font-size="7">Parse request · call service · return JSON</text>
+          <line x1="335" y1="337" x2="605" y2="337" stroke="#315344"/>
+          <text x="337" y="360" fill="#e2e8f0" font-size="8">AuthController</text><text x="587" y="360" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="350" y="376" fill="#94a3b8" font-size="7">register · login · refresh · logout</text>
+          <text x="337" y="403" fill="#e2e8f0" font-size="8">JobsController</text><text x="587" y="403" fill="#34d399" font-size="6.5" text-anchor="end">PLACEHOLDER EXISTS</text><text x="350" y="419" fill="#94a3b8" font-size="7">GET list exists · returns empty data</text>
+          <text x="337" y="446" fill="#e2e8f0" font-size="8">ApplicationsController</text><text x="587" y="446" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="350" y="462" fill="#94a3b8" font-size="7">apply · list mine · withdraw · review status</text>
+          <text x="337" y="489" fill="#e2e8f0" font-size="8">CompaniesController</text><text x="587" y="489" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="350" y="505" fill="#94a3b8" font-size="7">company profile · memberships</text>
+          <text x="337" y="530" fill="#94a3b8" font-size="6.5">GET /health works independently of database</text>
+        </g>
+
+        <!-- Services / feature modules -->
+        <g class="svg-label">
+          <rect x="665" y="278" width="375" height="266" rx="7" fill="#0f172a"/><rect x="665" y="278" width="375" height="266" rx="7" fill="rgba(6,78,59,.35)" stroke="#34d399" stroke-width="1.4"/>
+          <text x="685" y="304" fill="#6ee7b7" font-size="10" font-weight="700">FEATURE MODULES + PROVIDERS</text><text x="685" y="322" fill="#94a3b8" font-size="7">Services hold business rules and database operations</text>
+          <line x1="685" y1="337" x2="1020" y2="337" stroke="#315344"/>
+          <text x="688" y="361" fill="#e2e8f0" font-size="8">Auth / Users</text><text x="1018" y="361" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="701" y="377" fill="#94a3b8" font-size="7">password hash · token rotation · profiles</text>
+          <text x="688" y="405" fill="#e2e8f0" font-size="8">Jobs</text><text x="1018" y="405" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="701" y="421" fill="#94a3b8" font-size="7">publish · ownership · search · pagination ≤ 50</text>
+          <text x="688" y="449" fill="#e2e8f0" font-size="8">Applications</text><text x="1018" y="449" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="701" y="465" fill="#94a3b8" font-size="7">candidate-only access · employer review status</text>
+          <text x="688" y="493" fill="#e2e8f0" font-size="8">Companies / Admin</text><text x="1018" y="493" fill="#fbbf24" font-size="6.5" text-anchor="end">PLANNED</text><text x="701" y="509" fill="#94a3b8" font-size="7">company members · moderation</text>
+          <text x="688" y="531" fill="#94a3b8" font-size="6.5">Nest modules register controllers and injectable services</text>
+        </g>
+
+        <!-- Security group -->
+        <g class="svg-label">
+          <rect x="315" y="592" width="310" height="144" rx="7" fill="#0f172a"/><rect x="315" y="592" width="310" height="144" rx="7" fill="rgba(136,19,55,.18)" stroke="#fb7185" stroke-width="1.3" stroke-dasharray="4 4"/>
+          <text x="335" y="618" fill="#fda4af" font-size="9" font-weight="700">SECURITY · API ENFORCED</text>
+          <text x="337" y="643" fill="#cbd5e1" font-size="7.5">• Argon2id/bcrypt password hashes</text><text x="337" y="660" fill="#cbd5e1" font-size="7.5">• short access token + rotated refresh token</text><text x="337" y="677" fill="#cbd5e1" font-size="7.5">• HttpOnly · Secure · SameSite cookie</text><text x="337" y="694" fill="#cbd5e1" font-size="7.5">• guards enforce role + resource ownership</text><text x="337" y="711" fill="#cbd5e1" font-size="7.5">• validate inputs · restrict CORS · private applicants</text>
+          <text x="604" y="727" fill="#fbbf24" font-size="6" text-anchor="end">PLANNED</text>
+        </g>
+
+        <!-- Prisma developer workflow -->
+        <g class="svg-label">
+          <rect x="665" y="592" width="375" height="144" rx="7" fill="#0f172a"/><rect x="665" y="592" width="375" height="144" rx="7" fill="rgba(120,53,15,.22)" stroke="#fbbf24" stroke-width="1.3"/>
+          <text x="685" y="618" fill="#fcd34d" font-size="9" font-weight="700">PRISMA · DATA ACCESS + SCHEMA WORKFLOW</text>
+          <text x="687" y="644" fill="#e2e8f0" font-size="7.5">Prisma Client · generated, typed query API</text><text x="687" y="661" fill="#e2e8f0" font-size="7.5">PrismaPg adapter · PostgreSQL driver connection</text><text x="687" y="678" fill="#e2e8f0" font-size="7.5">schema.prisma · models, relations, constraints</text><text x="687" y="695" fill="#e2e8f0" font-size="7.5">migration.sql · repeatable database changes</text><text x="687" y="718" fill="#34d399" font-size="6.5">SCHEMA · INITIAL MIGRATION · SEED EXIST</text>
+        </g>
+
+        <!-- Hosted and local databases -->
+        <g class="svg-label">
+          <rect x="1175" y="143" width="216" height="220" rx="7" fill="#0f172a"/><rect x="1175" y="143" width="216" height="220" rx="7" fill="rgba(76,29,149,.42)" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="1283" y="174" fill="#ddd6fe" font-size="11" font-weight="700" text-anchor="middle">Neon PostgreSQL</text><text x="1283" y="194" fill="#c4b5fd" font-size="7.5" text-anchor="middle">managed production database</text>
+          <line x1="1194" y1="211" x2="1372" y2="211" stroke="#5b4384"/>
+          <text x="1195" y="235" fill="#e2e8f0" font-size="7">users · candidate_profiles</text><text x="1195" y="253" fill="#e2e8f0" font-size="7">employer_profiles · companies</text><text x="1195" y="271" fill="#e2e8f0" font-size="7">company_members · jobs</text><text x="1195" y="289" fill="#e2e8f0" font-size="7">applications · refresh_tokens</text>
+          <text x="1283" y="333" fill="#a78bfa" font-size="6.5" text-anchor="middle">RELATIONAL DATA · UNIQUE APPLICATION</text>
+
+          <rect x="1175" y="471" width="216" height="250" rx="7" fill="#0f172a"/><rect x="1175" y="471" width="216" height="250" rx="7" fill="rgba(76,29,149,.28)" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="1283" y="502" fill="#ddd6fe" font-size="11" font-weight="700" text-anchor="middle">PostgreSQL 17</text><text x="1283" y="522" fill="#c4b5fd" font-size="7.5" text-anchor="middle">Docker Compose · local only</text>
+          <line x1="1194" y1="539" x2="1372" y2="539" stroke="#5b4384"/>
+          <text x="1195" y="564" fill="#e2e8f0" font-size="7">service: postgres</text><text x="1195" y="582" fill="#e2e8f0" font-size="7">host port 5432 → container 5432</text><text x="1195" y="600" fill="#e2e8f0" font-size="7">DATABASE_URL from local .env</text><text x="1195" y="618" fill="#e2e8f0" font-size="7">named volume keeps rows on disk</text>
+          <text x="1283" y="665" fill="#94a3b8" font-size="6.5" text-anchor="middle">same schema · separate environment</text><text x="1283" y="683" fill="#94a3b8" font-size="6.5" text-anchor="middle">not used by Render deployment</text>
+        </g>
+
+        <!-- Connection labels -->
+        <g class="svg-label" font-size="6.5" text-anchor="middle">
+          <rect x="1048" y="275" width="108" height="18" rx="4" fill="#020617"/><text x="1102" y="287" fill="#c4b5fd">DATABASE_URL · production</text>
+          <rect x="1049" y="650" width="107" height="18" rx="4" fill="#020617"/><text x="1102" y="662" fill="#c4b5fd">DATABASE_URL · local</text>
+          <rect x="708" y="240" width="124" height="17" rx="4" fill="#020617"/><text x="770" y="252" fill="#6ee7b7">route → feature module</text>
+          <rect x="605" y="377" width="82" height="18" rx="4" fill="#020617"/><text x="646" y="389" fill="#6ee7b7">inject service</text>
+          <rect x="859" y="554" width="99" height="17" rx="4" fill="#020617"/><text x="908" y="566" fill="#fbbf24">planned Prisma call</text>
+        </g>
+
+        <!-- Legend is below every boundary. -->
+        <g class="legend" transform="translate(44 844)">
+          <text x="0" y="0" fill="#64748b" font-size="7" font-weight="700" letter-spacing="1.2">LEGEND</text>
+          <line x1="65" y1="-3" x2="104" y2="-3" stroke="#34d399" stroke-width="2"/><text x="111" y="0" fill="#94a3b8" font-size="7">present / working foundation</text>
+          <line x1="300" y1="-3" x2="339" y2="-3" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 5"/><text x="346" y="0" fill="#94a3b8" font-size="7">planned data flow</text>
+          <rect x="493" y="-12" width="27" height="15" rx="3" fill="none" stroke="#fbbf24" stroke-width="1" stroke-dasharray="5 3"/><text x="528" y="0" fill="#94a3b8" font-size="7">hosting / environment boundary</text>
+          <line x1="763" y1="-3" x2="802" y2="-3" stroke="#fb7185" stroke-width="1.7" stroke-dasharray="4 4"/><text x="809" y="0" fill="#94a3b8" font-size="7">security policy / auth path</text>
+          <text x="1390" y="0" fill="#64748b" font-size="7" text-anchor="end">MVP · ARCHITECTURE TARGET</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="summary" aria-label="Architecture notes">
+    <article class="card"><h2><span class="dot live"></span>Built foundation</h2><p>Angular and NestJS start from Nx. Health check works. Docker Compose runs local PostgreSQL. Prisma schema, initial SQL migration, generated client, and seed script exist.</p></article>
+    <article class="card"><h2><span class="dot plan"></span>Next backend wiring</h2><p>Add a Prisma provider/service and register it in a Nest module. Then make public job search query published records instead of returning an empty array.</p></article>
+    <article class="card"><h2><span class="dot info"></span>Planned security boundary</h2><p>Authentication and ownership checks belong in the API. Angular can hide controls, but only server-side guards and service checks protect jobs and applicant data.</p></article>
+  </section>
+  <footer class="footer"><span>JOB-SEARCH · BACKEND MVP · TARGET ARCHITECTURE</span><span>Neon = hosted database · Docker PostgreSQL = local development · Render = planned API host</span></footer>
+</div>
+<script>
+  function toggleToolbar(){const actions=document.querySelector('.toolbar-actions');const toggle=document.querySelector('.toolbar-toggle');const open=actions.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));}
+  async function captureDiagram(){const node=document.getElementById('report-container');const rect=node.getBoundingClientRect();return html2canvas(document.body,{x:rect.left+window.scrollX-32,y:rect.top+window.scrollY-32,width:rect.width+64,height:rect.height+64,scale:2,backgroundColor:'#020617',useCORS:true,ignoreElements:(element)=>element.classList?.contains('toolbar')});}
+  async function copyAsImage(){try{const canvas=await captureDiagram();const blob=await new Promise((resolve)=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Unable to create PNG');await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);}catch(error){alert('Copy failed. Open this file in a browser context that permits clipboard access, or download the PNG instead.');}}
+  async function downloadPNG(){const canvas=await captureDiagram();const link=document.createElement('a');link.download='job-search-backend-architecture.png';link.href=canvas.toDataURL('image/png');link.click();}
+  async function downloadPDF(){const canvas=await captureDiagram();const image=canvas.toDataURL('image/png');const {jsPDF}=window.jspdf;const landscape=canvas.width>=canvas.height;const pdf=new jsPDF({orientation:landscape?'landscape':'portrait',unit:'pt',format:'a4'});const pageW=pdf.internal.pageSize.getWidth();const pageH=pdf.internal.pageSize.getHeight();const ratio=Math.min(pageW/canvas.width,pageH/canvas.height);const w=canvas.width*ratio;const h=canvas.height*ratio;pdf.addImage(image,'PNG',(pageW-w)/2,(pageH-h)/2,w,h);pdf.save('job-search-backend-architecture.pdf');}
+</script>
+</body>
+</html>
