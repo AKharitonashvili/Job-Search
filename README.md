@@ -75,7 +75,7 @@ Copy `.env.example` to `.env` for local development. Configure these values in t
 | Variable | Purpose | Local example |
 |---|---|---|
 | `DATABASE_URL` | Prisma PostgreSQL connection string | `postgresql://jobsearch:jobsearch_dev@localhost:5432/jobsearch?schema=public` |
-| `PORT` | API listen port | `3000` |
+| `API_PORT` | API listen port | `3000` |
 | `WEB_ORIGIN` | Allowed browser origin for API CORS | `http://localhost:4200` |
 | `JWT_ACCESS_SECRET` | Access-token signing secret (at least 32 random characters) | Set a private random value |
 | `JWT_REFRESH_SECRET` | Refresh-token signing secret (at least 32 random characters) | Set a different private random value |
@@ -103,7 +103,7 @@ npm.cmd run db:studio       # Open Prisma Studio
 ## Deployment overview
 
 1. Create a PostgreSQL database in Neon and set its pooled connection string as `DATABASE_URL` for the API. Use the direct connection string for migration commands if Neon supplies both.
-2. Deploy the NestJS API to Render. Configure `DATABASE_URL`, `PORT` (use Render’s provided port), `WEB_ORIGIN`, and strong independent JWT secrets. Run Prisma migrations as part of deployment before serving traffic.
+2. Deploy the NestJS API to Render. Configure `DATABASE_URL`, `API_PORT` (set to Render’s provided port), `WEB_ORIGIN`, and strong independent JWT secrets. Run Prisma migrations as part of deployment before serving traffic.
 3. Build and deploy the Angular app to Cloudflare Pages. Set the API base URL for the deployed Render service.
 4. Set `WEB_ORIGIN` to the exact Cloudflare Pages site origin and verify the public jobs flow. Render free services may sleep when idle, so the first request after inactivity can be slow.
 
