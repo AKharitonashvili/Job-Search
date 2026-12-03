@@ -177,3 +177,15 @@ model RefreshToken {
   @@index([userId])
   @@map("refresh_tokens")
 }
+
+model ApiLog {
+  id         String   @id @default(cuid())
+  message    String
+  statusCode Int      @map("status_code")
+  timestamp  DateTime @default(now())
+  endpoint   String
+
+  @@index([timestamp])
+  @@index([endpoint, timestamp])
+  @@map("api_logs")
+}

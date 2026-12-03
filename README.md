@@ -62,6 +62,8 @@ The web app and API run as separate Nx targets. The terminal prints their local 
 docker compose down
 ```
 
+The API records each completed request in the `api_logs` table: endpoint (method and path), status code, a generic completed/failed message, and timestamp. Query strings, request bodies, and exception details are not stored.
+
 To stop and remove the local database data as well (destructive):
 
 ```powershell
