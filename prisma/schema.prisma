@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../apps/api/src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  JOB_SEEKER
+  EMPLOYER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum WorkplaceType {
+  REMOTE
+  HYBRID
+  ONSITE
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  TEMPORARY
+}
+
+enum ExperienceLevel {
+  ENTRY
+  JUNIOR
+  MID
+  SENIOR
+  LEAD
+  EXECUTIVE
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum ApplicationStatus {
+  NEW
+  REVIEWING
+  SHORTLISTED
+  REJECTED
+  HIRED
+  WITHDRAWN
+}
+
+model User {
+  id                String           @id @default(cuid())
+  email             String           @unique
+  passwordHash      String           @map("password_hash")
+  role              UserRole
+  status            AccountStatus    @default(ACTIVE)
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+  candidateProfile  CandidateProfile?
+  employerProfile   EmployerProfile?
+  companyMemberships CompanyMember[]
+  postedJobs        Job[]            @relation("JobAuthor")
+  applications      Application[]
+  refreshTokens     RefreshToken[]
+
+  @@map("users")
+}
+
+model CandidateProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique @map("user_id")
+  name        String
+  location    String?
+  skills      String[] @default([])
+  experience  String?
+  portfolioUrl String? @map("portfolio_url")
+  linkedinUrl String? @map("linkedin_url")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("candidate_profiles")
+}
+
+model EmployerProfile {
+  id        String @id @default(cuid())
+  userId    String @unique @map("user_id")
+  name      String
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("employer_profiles")
+}
+
+model Company {
+  id          String          @id @default(cuid())
+  name        String
+  description String?
+  website     String?
+  location    String?
+  createdAt   DateTime        @default(now()) @map("created_at")
+  members     CompanyMember[]
+  jobs        Job[]
+
+  @@map("companies")
+}
+
+model CompanyMember {
+  companyId String  @map("company_id")
+  userId    String  @map("user_id")
+  role      String  @default("HIRING_MANAGER")
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, userId])
+  @@map("company_members")
+}
+
+model Job {
+  id              String           @id @default(cuid())
+  title           String
+  description     String
+  requirements    String?
+  location        String?
+  country         String           @default("Georgia")
+  workplaceType   WorkplaceType    @map("workplace_type")
+  employmentType  EmploymentType   @map("employment_type")
+  experienceLevel ExperienceLevel  @map("experience_level")
+  salaryMin       Int?             @map("salary_min")
+  salaryMax       Int?             @map("salary_max")
+  salaryCurrency  String?          @map("salary_currency")
+  status          JobStatus        @default(DRAFT)
+  closingDate     DateTime?        @map("closing_date")
+  postedByUserId  String           @map("posted_by_user_id")
+  companyId       String?          @map("company_id")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  postedBy        User             @relation("JobAuthor", fields: [postedByUserId], references: [id])
+  company         Company?         @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  applications    Application[]
+
+  @@index([status, createdAt])
+  @@index([location, workplaceType, employmentType])
+  @@map("jobs")
+}
+
+model Application {
+  id              String            @id @default(cuid())
+  jobId           String            @map("job_id")
+  candidateUserId String            @map("candidate_user_id")
+  coverMessage    String?           @map("cover_message")
+  status          ApplicationStatus @default(NEW)
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+  job             Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  candidate       User              @relation(fields: [candidateUserId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, candidateUserId])
+  @@index([candidateUserId, createdAt])
+  @@map("applications")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
