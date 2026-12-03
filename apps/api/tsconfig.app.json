@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "module": "commonjs", "moduleResolution": "node", "outDir": "../../dist/out-tsc", "emitDecoratorMetadata": true, "experimentalDecorators": true, "target": "es2022", "types": ["node"] },
+  "compilerOptions": { "module": "commonjs", "moduleResolution": "node", "ignoreDeprecations": "6.0", "outDir": "../../dist/out-tsc", "emitDecoratorMetadata": true, "experimentalDecorators": true, "target": "es2022", "types": ["node"] },
   "include": ["src/**/*.ts"],
   "exclude": ["jest.config.ts", "src/**/*.spec.ts"]
 }

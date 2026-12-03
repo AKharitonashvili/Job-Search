@@ -5,7 +5,7 @@
   "projectType": "application",
   "targets": {
     "serve": { "executor": "@nx/js:node", "defaultConfiguration": "development", "options": { "buildTarget": "api:build" }, "configurations": { "development": { "buildTarget": "api:build", "watch": true }, "production": { "buildTarget": "api:build:production", "watch": false } } },
-    "build": { "executor": "@nx/esbuild:esbuild", "outputs": ["{options.outputPath}"], "options": { "platform": "node", "outputPath": "dist/apps/api", "format": ["cjs"], "bundle": false, "main": "apps/api/src/main.ts", "tsConfig": "apps/api/tsconfig.app.json", "assets": ["apps/api/src/assets"] }, "configurations": { "production": { "optimization": true, "extractLicenses": true, "generatePackageJson": true } } },
+    "build": { "executor": "@nx/esbuild:esbuild", "outputs": ["{options.outputPath}"], "options": { "platform": "node", "outputPath": "dist/apps/api", "format": ["cjs"], "esbuildOptions": { "outExtension": { ".js": ".js" } }, "bundle": false, "main": "apps/api/src/main.ts", "tsConfig": "apps/api/tsconfig.app.json", "assets": ["apps/api/src/assets"] }, "configurations": { "production": { "optimization": true, "extractLicenses": true, "generatePackageJson": true } } },
     "lint": { "executor": "@nx/eslint:lint", "options": { "lintFilePatterns": ["apps/api/**/*.ts"] } },
     "test": { "executor": "@nx/jest:jest", "options": { "jestConfig": "apps/api/jest.config.ts", "passWithNoTests": true } }
   }

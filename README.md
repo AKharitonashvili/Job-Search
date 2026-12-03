@@ -43,13 +43,18 @@ Run these commands from the repository root (`Job-Search`):
 
 ```powershell
 npm.cmd install
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+docker info
 docker compose up -d postgres
 npm.cmd run db:generate
 npm.cmd run db:migrate -- --name init
 npm.cmd run db:seed
 npm.cmd run dev
 ```
+
+`docker info` must show server details before continuing. If it says it cannot connect to the Docker API/engine pipe, open Docker Desktop and wait for its engine to start. If Docker Desktop shows a hypervisor error, resolve that first; PostgreSQL cannot start until the engine is available. The `.env` copy is required before Prisma commands because Prisma reads `DATABASE_URL` from that file.
+
+If a command reports an error, stop there and fix it before entering the next command. In PowerShell, enter each line separately; do not paste the `>>` continuation prompts shown by the shell.
 
 The web app and API run as separate Nx targets. The terminal prints their local URLs. The API exposes `GET /api/health` for a quick availability check. Stop the apps with `Ctrl+C`; stop the database with:
 
