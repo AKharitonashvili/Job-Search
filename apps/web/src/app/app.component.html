@@ -47,100 +47,15 @@
             Frontend Engineer</button
           ><button type="button" (click)="store.quickSearch('Marketing')">Marketing</button>
         </div>
-        <form class="filter-panel" (submit)="store.applyFilters($event)">
-          <div class="filter-heading">
-            <span>Refine your search</span
-            ><button type="button" (click)="store.clearFilters()">Clear all</button>
-          </div>
-          <div class="filter-grid">
-            <label
-              >Work arrangement<select
-                [value]="store.workplace()"
-                (change)="store.setChoice('workplace', $event)"
-              >
-                <option value="">Any arrangement</option>
-                <option value="REMOTE">Remote</option>
-                <option value="HYBRID">Hybrid</option>
-                <option value="ONSITE">On site</option>
-              </select></label
-            >
-            <label
-              >Employment type<select
-                [value]="store.employment()"
-                (change)="store.setChoice('employment', $event)"
-              >
-                <option value="">Any type</option>
-                <option value="FULL_TIME">Full time</option>
-                <option value="PART_TIME">Part time</option>
-                <option value="CONTRACT">Contract</option>
-                <option value="INTERNSHIP">Internship</option>
-                <option value="TEMPORARY">Temporary</option>
-              </select></label
-            >
-            <label
-              >Experience<select
-                [value]="store.experience()"
-                (change)="store.setChoice('experience', $event)"
-              >
-                <option value="">Any level</option>
-                <option value="ENTRY">Entry</option>
-                <option value="JUNIOR">Junior</option>
-                <option value="MID">Mid level</option>
-                <option value="SENIOR">Senior</option>
-                <option value="LEAD">Lead</option>
-                <option value="EXECUTIVE">Executive</option>
-              </select></label
-            >
-            <label
-              >Minimum salary<input
-                type="number"
-                min="0"
-                placeholder="No minimum"
-                [value]="store.minSalary() ?? ''"
-                (input)="store.setSalary('minSalary', $event)"
-            /></label>
-            <label
-              >Maximum salary<input
-                type="number"
-                min="0"
-                placeholder="No maximum"
-                [value]="store.maxSalary() ?? ''"
-                (input)="store.setSalary('maxSalary', $event)"
-            /></label>
-            <button class="apply-filters" type="submit">Apply filters <span>→</span></button>
-          </div>
-          <p class="filter-note">
-            Filters apply to the newest 50 jobs currently loaded from the API.
-          </p>
-        </form>
       </div>
-      <div class="hero-art" aria-label="Illustration of coworkers working together" role="img">
-        <div class="art-sun"></div>
-        <div class="art-window"><i></i><i></i><i></i><i></i></div>
-        <div class="plant"><i></i><b></b><b></b><b></b><b></b></div>
-        <div class="person person-left">
-          <div class="hair"></div>
-          <div class="head"><i></i></div>
-          <div class="neck"></div>
-          <div class="body"><b></b></div>
-          <div class="arm"></div>
+      <aside class="hero-art" aria-label="A fresh perspective on your career">
+        <span class="poster-symbol" aria-hidden="true">✳</span>
+        <span class="poster-label">A LITTLE CHANGE. A LOT OF POSSIBILITY.</span>
+        <p class="poster-title">Make room<br />for what’s next.</p>
+        <div class="poster-bottom">
+          <span>Good work. Good people.</span><span aria-hidden="true">↗</span>
         </div>
-        <div class="person person-right">
-          <div class="hair"></div>
-          <div class="head"><i></i></div>
-          <div class="neck"></div>
-          <div class="body"><b></b></div>
-          <div class="arm"></div>
-        </div>
-        <div class="desk"></div>
-        <div class="laptop"><span></span></div>
-        <div class="floating-card">
-          <span class="card-spark">✳</span>
-          <div><b>A better fit is out there</b><small>Find your kind of work</small></div>
-          <span class="card-arrow">↗</span>
-        </div>
-        <div class="art-caption"><span class="caption-dot"></span> GOOD WORK, GOOD PEOPLE</div>
-      </div>
+      </aside>
     </section>
 
     <section class="results-section" id="open-roles" aria-labelledby="results-title">
@@ -149,11 +64,75 @@
           <div class="section-kicker">A FRESH START</div>
           <h2 id="results-title">Open roles worth your next move</h2>
         </div>
-        <span class="result-count"
+        <span class="result-count" role="status" aria-live="polite"
           >{{ store.visibleJobs().length }} shown <span>·</span>
           {{ store.totalAvailable() }} available</span
         >
       </div>
+      <form class="filter-panel" (submit)="store.applyFilters($event)">
+        <div class="filter-heading">
+          <span>Refine your search</span
+          ><button type="button" (click)="store.clearFilters()">Clear all</button>
+        </div>
+        <div class="filter-grid">
+          <label
+            >Work arrangement<select
+              [value]="store.workplace()"
+              (change)="store.setChoice('workplace', $event)"
+            >
+              <option value="">Any arrangement</option>
+              <option value="REMOTE">Remote</option>
+              <option value="HYBRID">Hybrid</option>
+              <option value="ONSITE">On site</option>
+            </select></label
+          >
+          <label
+            >Employment type<select
+              [value]="store.employment()"
+              (change)="store.setChoice('employment', $event)"
+            >
+              <option value="">Any type</option>
+              <option value="FULL_TIME">Full time</option>
+              <option value="PART_TIME">Part time</option>
+              <option value="CONTRACT">Contract</option>
+              <option value="INTERNSHIP">Internship</option>
+              <option value="TEMPORARY">Temporary</option>
+            </select></label
+          >
+          <label
+            >Experience<select
+              [value]="store.experience()"
+              (change)="store.setChoice('experience', $event)"
+            >
+              <option value="">Any level</option>
+              <option value="ENTRY">Entry</option>
+              <option value="JUNIOR">Junior</option>
+              <option value="MID">Mid level</option>
+              <option value="SENIOR">Senior</option>
+              <option value="LEAD">Lead</option>
+              <option value="EXECUTIVE">Executive</option>
+            </select></label
+          >
+          <label
+            >Minimum salary<input
+              type="number"
+              min="0"
+              placeholder="No minimum"
+              [value]="store.minSalary() ?? ''"
+              (input)="store.setSalary('minSalary', $event)"
+          /></label>
+          <label
+            >Maximum salary<input
+              type="number"
+              min="0"
+              placeholder="No maximum"
+              [value]="store.maxSalary() ?? ''"
+              (input)="store.setSalary('maxSalary', $event)"
+          /></label>
+          <button class="apply-filters" type="submit">Apply filters <span>→</span></button>
+        </div>
+        <p class="filter-note">Showing matches from the 50 most recent opportunities.</p>
+      </form>
       @if (store.jobsResource.isLoading()) {
         <div class="results-message" role="status">Finding the latest opportunities…</div>
       } @else if (store.jobsResource.error()) {
