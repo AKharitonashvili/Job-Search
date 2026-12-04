@@ -1,0 +1,86 @@
+<div class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/" queryParamsHandling="preserve" aria-label="Job-Search home"
+      ><span class="brand-mark" aria-hidden="true">✳</span>goodwork<span class="brand-dot"
+        >.</span
+      ></a
+    >
+  </header>
+  <main class="detail-page" id="main-content">
+    <a class="back-link" routerLink="/" queryParamsHandling="preserve" fragment="open-roles"
+      >← Back to results</a
+    >
+    @if (job.isLoading()) {
+    <div class="results-message" role="status">Loading the opportunity…</div>
+    } @else if (job.error()) {
+    <div class="results-message" role="alert">
+      <strong
+        >{{ unavailable() ? 'This opportunity is no longer available.' : 'We couldn’t load this
+        opportunity.' }}</strong
+      >
+      <p>
+        {{ unavailable() ? 'It may have closed or been removed. There are more opportunities to
+        explore.' : 'Please try again in a moment.' }}
+      </p>
+      @if (!unavailable()) {
+      <button class="clear-results" type="button" (click)="job.reload()">Try again</button> }
+    </div>
+    } @else if (job.hasValue()) { @let details = job.value();
+    <article aria-labelledby="job-title">
+      <div class="detail-heading">
+        <span class="section-kicker">YOUR NEXT CHAPTER</span>
+        <h1 id="job-title">{{ details.title }}</h1>
+        <p class="detail-company">
+          {{ details.companyName || 'Independent employer' }} · {{ details.location ||
+          details.country }}
+        </p>
+        <div class="job-meta">
+          <span>{{ label(details.workplaceType) }}</span
+          ><span>{{ label(details.employmentType) }}</span
+          ><span>{{ label(details.experienceLevel) }}</span>
+        </div>
+      </div>
+      <div class="detail-layout">
+        <div class="detail-content">
+          <section aria-labelledby="about-role">
+            <h2 id="about-role">About the role</h2>
+            <p>{{ details.description }}</p>
+          </section>
+          <section aria-labelledby="requirements">
+            <h2 id="requirements">What you’ll bring</h2>
+            <p>{{ details.requirements || 'No additional requirements have been provided.' }}</p>
+          </section>
+          @if (details.companyDescription) {
+          <section aria-labelledby="about-company">
+            <h2 id="about-company">About {{ details.companyName }}</h2>
+            <p>{{ details.companyDescription }}</p>
+          </section>
+          }
+        </div>
+        <aside class="detail-facts" aria-labelledby="at-a-glance">
+          <h2 id="at-a-glance">At a glance</h2>
+          <dl>
+            <dt>Salary range</dt>
+            <dd>{{ salary(details) }}</dd>
+            <dt>Location</dt>
+            <dd>
+              {{ details.location ? details.location + ', ' + details.country : details.country }}
+            </dd>
+            <dt>Published</dt>
+            <dd>{{ details.createdAt | date:'longDate' }}</dd>
+            <dt>Closing date</dt>
+            <dd>
+              {{ details.closingDate ? (details.closingDate | date:'longDate') : 'Open until filled'
+              }}
+            </dd>
+          </dl>
+        </aside>
+      </div>
+    </article>
+    }
+  </main>
+  <footer>
+    <span>Good work. Good people.</span
+    ><a routerLink="/" queryParamsHandling="preserve">Explore more opportunities →</a>
+  </footer>
+</div>

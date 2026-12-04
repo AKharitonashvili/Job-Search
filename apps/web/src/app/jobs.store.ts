@@ -1,5 +1,6 @@
+import { jobLabel, jobSalary } from "./job-presentation";
 import { Injectable, computed, inject, signal } from "@angular/core";
-import { JobListing, JobsApiService } from "./jobs-api.service";
+import { JobsApiService } from "./jobs-api.service";
 
 import { ActivatedRoute, Router } from "@angular/router";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
@@ -137,24 +138,6 @@ export class JobsStore {
     else this.maxSalary.set(amount);
   }
 
-  label(value: string): string {
-    return value
-      .toLocaleLowerCase()
-      .replaceAll("_", " ")
-      .replace(/\b\w/g, (letter) => letter.toLocaleUpperCase());
-  }
-
-  salary(job: JobListing): string {
-    if (job.salaryMin == null && job.salaryMax == null) return "Salary not listed";
-    const currency = job.salaryCurrency || "USD";
-    const format = (amount: number) =>
-      new Intl.NumberFormat(undefined, {
-        style: "currency",
-        currency,
-        maximumFractionDigits: 0,
-      }).format(amount);
-    if (job.salaryMin != null && job.salaryMax != null)
-      return `${format(job.salaryMin)} – ${format(job.salaryMax)}`;
-    return `${job.salaryMin != null ? format(job.salaryMin) : format(job.salaryMax!)}${job.salaryMin != null ? "+" : " max"}`;
-  }
+  readonly label = jobLabel;
+  readonly salary = jobSalary;
 }

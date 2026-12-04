@@ -65,8 +65,8 @@
           <h2 id="results-title">Open roles worth your next move</h2>
         </div>
         <span class="result-count" role="status" aria-live="polite"
-          >{{ store.visibleJobs().length }} shown <span>·</span>
-          {{ store.totalAvailable() }} available</span
+          >{{ store.visibleJobs().length }} shown <span>·</span> {{ store.totalAvailable() }}
+          available</span
         >
       </div>
       <form class="filter-panel" (submit)="store.applyFilters($event)">
@@ -136,65 +136,64 @@
         </p>
       </form>
       @if (store.jobsResource.isLoading()) {
-        <div class="results-message" role="status">Finding the latest opportunities…</div>
+      <div class="results-message" role="status">Finding the latest opportunities…</div>
       } @else if (store.jobsResource.error()) {
-        <div class="results-message results-error" role="alert">
-          <strong>Couldn’t load jobs.</strong> {{ store.requestError() }}
-        </div>
+      <div class="results-message results-error" role="alert">
+        <strong>Couldn’t load jobs.</strong> {{ store.requestError() }}
+      </div>
       } @else if (store.visibleJobs().length > 0) {
-        <div class="job-grid">
-          @for (job of store.visibleJobs(); track job.id) {
-            <article class="job-card">
-              <div class="job-card-top">
-                <span class="company-avatar">{{
-                  (job.companyName || job.title).charAt(0).toLocaleUpperCase()
-                }}</span><span class="job-type">{{ store.label(job.workplaceType) }}</span>
-              </div>
-              <h3>{{ job.title }}</h3>
-              <p class="job-company">{{ job.companyName || "Independent employer" }}</p>
-              <div class="job-meta">
-                <span>⌖ {{ job.location || job.country }}</span
-                ><span>{{ store.label(job.employmentType) }}</span
-                ><span>{{ store.label(job.experienceLevel) }}</span>
-              </div>
-              <p class="job-description">{{ job.description }}</p>
-              <div class="job-card-bottom">
-                <span>{{ store.salary(job) }}</span><span>{{
-                  job.createdAt | date: "mediumDate"
-                }}</span>
-              </div>
-            </article>
-          }
-        </div>
+      <div class="job-grid">
+        @for (job of store.visibleJobs(); track job.id) {
+        <article class="job-card">
+          <div class="job-card-top">
+            <span class="company-avatar"
+              >{{ (job.companyName || job.title).charAt(0).toLocaleUpperCase() }}</span
+            ><span class="job-type">{{ store.label(job.workplaceType) }}</span>
+          </div>
+          <h3>
+            <a [routerLink]="['/jobs', job.id]" queryParamsHandling="preserve">{{ job.title }}</a>
+          </h3>
+          <p class="job-company">{{ job.companyName || "Independent employer" }}</p>
+          <div class="job-meta">
+            <span>⌖ {{ job.location || job.country }}</span
+            ><span>{{ store.label(job.employmentType) }}</span
+            ><span>{{ store.label(job.experienceLevel) }}</span>
+          </div>
+          <p class="job-description">{{ job.description }}</p>
+          <div class="job-card-bottom">
+            <span>{{ store.salary(job) }}</span
+            ><span>{{ job.createdAt | date: "mediumDate" }}</span>
+          </div>
+        </article>
+        }
+      </div>
       } @else {
-        <div class="results-message">
-          <strong>No roles match those filters yet.</strong>
-          <p>Try a broader search or clear your filters.</p>
-          <button type="button" class="clear-results" (click)="store.clearFilters()">
-            Clear filters
-          </button>
-        </div>
-      }
-      @if (
-        !store.jobsResource.isLoading() && !store.jobsResource.error() && store.totalPages() > 1
-      ) {
-        <nav class="pagination" aria-label="Job results pages">
-          <button
-            type="button"
-            (click)="store.changePage(store.page() - 1)"
-            [disabled]="store.page() <= 1"
-          >
-            Previous
-          </button>
-          <span role="status">Page {{ store.page() }} of {{ store.totalPages() }}</span>
-          <button
-            type="button"
-            (click)="store.changePage(store.page() + 1)"
-            [disabled]="store.page() >= store.totalPages()"
-          >
-            Next
-          </button>
-        </nav>
+      <div class="results-message">
+        <strong>No roles match those filters yet.</strong>
+        <p>Try a broader search or clear your filters.</p>
+        <button type="button" class="clear-results" (click)="store.clearFilters()">
+          Clear filters
+        </button>
+      </div>
+      } @if ( !store.jobsResource.isLoading() && !store.jobsResource.error() && store.totalPages() >
+      1 ) {
+      <nav class="pagination" aria-label="Job results pages">
+        <button
+          type="button"
+          (click)="store.changePage(store.page() - 1)"
+          [disabled]="store.page() <= 1"
+        >
+          Previous
+        </button>
+        <span role="status">Page {{ store.page() }} of {{ store.totalPages() }}</span>
+        <button
+          type="button"
+          (click)="store.changePage(store.page() + 1)"
+          [disabled]="store.page() >= store.totalPages()"
+        >
+          Next
+        </button>
+      </nav>
       }
     </section>
 

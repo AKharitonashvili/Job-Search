@@ -1,13 +1,10 @@
-import { DatePipe } from "@angular/common";
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
-import { JobsStore } from "./jobs.store";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { RouterOutlet } from "@angular/router";
 
 @Component({
   selector: "job-search-root",
-  imports: [DatePipe],
-  templateUrl: "./app.component.html",
+  imports: [RouterOutlet],
+  template: "<router-outlet />",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppComponent {
-  readonly store = inject(JobsStore);
-}
+export class AppComponent {}
