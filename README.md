@@ -126,7 +126,24 @@ Run `npm.cmd run precommit` to run the same checks manually on staged files.
 The jobs signal store owns loaded jobs and search state. Applying a search writes
 `keyword`, `location`, `workplace`, `employment`, `experience`, `minSalary`, and
 `maxSalary` to URL query parameters. Reloading, sharing the URL, and browser
-Back/Forward restore the filters. Filtering currently covers the newest 50 loaded jobs.
+Back/Forward restore the filters and `page`. Filters run in PostgreSQL across all
+published, non-expired jobs, with 20 results per page. Applying or clearing filters
+resets the page. The response total counts matching jobs across all pages.
+
+`GET /api/jobs` accepts `keyword`, `location`, `workplace`, `employment`,
+`experience`, `minSalary`, `maxSalary`, `page` (default 1), and `limit` (default 20,
+maximum 50). Keyword searches title, description, requirements, and company name;
+location searches city/location and country. Text matching is case insensitive.
+Enum filters use the schema values such as `REMOTE`, `FULL_TIME`, and `MID`.
+Salary bounds are non-negative integers and match overlapping advertised ranges:
+the advertised maximum must meet the requested minimum, and the advertised minimum
+must not exceed the requested maximum. Missing salary bounds do not match that
+bound. Amounts use the listing's currency; currency conversion is not performed.
+Invalid filters return HTTP 400 with a validation message. Page ordering is newest
+first, with job ID used to break ties.
+
+Example: `/api/jobs?keyword=Angular&workplace=HYBRID&page=1&limit=20`.
+Run `npm.cmd exec nx -- test api` for backend query validation/filter checks.
 
 `npm.cmd run dev` uses `apps/web/src/environments/environment.development.ts`
 for the local API base URL. Production builds use `environment.ts`, defaulting to

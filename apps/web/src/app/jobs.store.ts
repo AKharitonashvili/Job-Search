@@ -3,7 +3,7 @@ import { JobListing, JobsApiService } from "./jobs-api.service";
 
 import { ActivatedRoute, Router } from "@angular/router";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { JobFilters, parseFilters, filterParams } from "./job-filters";
+import { JobFilters, parseFilters, filterParams, parsePage } from "./job-filters";
 
 const emptyFilters = (): JobFilters => ({
   keyword: "",
@@ -17,7 +17,6 @@ const emptyFilters = (): JobFilters => ({
 
 @Injectable({ providedIn: "root" })
 export class JobsStore {
-  readonly jobsResource = inject(JobsApiService).jobs;
   readonly keyword = signal("");
   readonly location = signal("");
   readonly workplace = signal("");
@@ -26,13 +25,37 @@ export class JobsStore {
   readonly minSalary = signal<number | null>(null);
   readonly maxSalary = signal<number | null>(null);
   readonly appliedFilters = signal<JobFilters>(emptyFilters());
+  readonly page = signal(1);
+  readonly limit = 20;
+  readonly jobsResource = inject(JobsApiService).load(() => ({
+    ...Object.fromEntries(
+      Object.entries(filterParams(this.appliedFilters())).filter(
+        (entry): entry is [string, string | number] => entry[1] !== null,
+      ),
+    ),
+    page: this.page(),
+    limit: this.limit,
+  }));
+  readonly totalPages = computed(() => Math.max(1, Math.ceil(this.totalAvailable() / this.limit)));
+  readonly requestError = computed(() => {
+    const error = this.jobsResource.error();
+    if (
+      error &&
+      "error" in error &&
+      typeof error.error === "object" &&
+      error.error !== null &&
+      "message" in error.error &&
+      typeof error.error.message === "string"
+    )
+      return error.error.message;
+    return "Please try again shortly.";
+  });
   readonly totalAvailable = computed(() =>
     this.jobsResource.hasValue() ? this.jobsResource.value().pagination.total : 0,
   );
   readonly visibleJobs = computed(() => {
     if (!this.jobsResource.hasValue()) return [];
-    const filters = this.appliedFilters();
-    return this.jobsResource.value().data.filter((job) => this.matches(job, filters));
+    return this.jobsResource.value().data;
   });
 
   private readonly router = inject(Router);
@@ -42,6 +65,7 @@ export class JobsStore {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const filters = parseFilters(params);
       this.appliedFilters.set(filters);
+      this.page.set(parsePage(params.get("page")));
       this.keyword.set(filters.keyword);
       this.location.set(filters.location);
       this.workplace.set(filters.workplace);
@@ -52,8 +76,16 @@ export class JobsStore {
     });
   }
 
-  private navigate(filters: JobFilters): void {
-    void this.router.navigate([], { queryParams: filterParams(filters), preserveFragment: true });
+  changePage(page: number): void {
+    if (page < 1 || page > this.totalPages() || this.jobsResource.isLoading()) return;
+    this.navigate(this.appliedFilters(), page);
+  }
+
+  private navigate(filters: JobFilters, page = 1): void {
+    void this.router.navigate([], {
+      queryParams: { ...filterParams(filters), page: page > 1 ? page : null },
+      preserveFragment: true,
+    });
   }
 
   applyFilters(event: SubmitEvent): void {
@@ -124,24 +156,5 @@ export class JobsStore {
     if (job.salaryMin != null && job.salaryMax != null)
       return `${format(job.salaryMin)} – ${format(job.salaryMax)}`;
     return `${job.salaryMin != null ? format(job.salaryMin) : format(job.salaryMax!)}${job.salaryMin != null ? "+" : " max"}`;
-  }
-
-  private matches(job: JobListing, filters: JobFilters): boolean {
-    const keywordText = [job.title, job.companyName, job.description, job.requirements]
-      .filter(Boolean)
-      .join(" ")
-      .toLocaleLowerCase();
-    const locationText = [job.location, job.country].filter(Boolean).join(" ").toLocaleLowerCase();
-    if (filters.keyword && !keywordText.includes(filters.keyword.toLocaleLowerCase())) return false;
-    if (filters.location && !locationText.includes(filters.location.toLocaleLowerCase()))
-      return false;
-    if (filters.workplace && job.workplaceType !== filters.workplace) return false;
-    if (filters.employment && job.employmentType !== filters.employment) return false;
-    if (filters.experience && job.experienceLevel !== filters.experience) return false;
-    if (filters.minSalary != null && (job.salaryMax == null || job.salaryMax < filters.minSalary))
-      return false;
-    if (filters.maxSalary != null && (job.salaryMin == null || job.salaryMin > filters.maxSalary))
-      return false;
-    return true;
   }
 }
