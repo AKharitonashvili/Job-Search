@@ -74,13 +74,13 @@ docker compose down -v
 
 Copy `.env.example` to `.env` for local development. Configure these values in the hosting provider for deployment; never commit `.env` or production secrets.
 
-| Variable | Purpose | Local example |
-|---|---|---|
-| `DATABASE_URL` | Prisma PostgreSQL connection string | `postgresql://jobsearch:jobsearch_dev@localhost:5432/jobsearch?schema=public` |
-| `API_PORT` | API listen port | `3000` |
-| `WEB_ORIGIN` | Allowed browser origin for API CORS | `http://localhost:4200` |
-| `JWT_ACCESS_SECRET` | Access-token signing secret (at least 32 random characters) | Set a private random value |
-| `JWT_REFRESH_SECRET` | Refresh-token signing secret (at least 32 random characters) | Set a different private random value |
+| Variable             | Purpose                                                      | Local example                                                                 |
+| -------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `DATABASE_URL`       | Prisma PostgreSQL connection string                          | `postgresql://jobsearch:jobsearch_dev@localhost:5432/jobsearch?schema=public` |
+| `API_PORT`           | API listen port                                              | `3000`                                                                        |
+| `WEB_ORIGIN`         | Allowed browser origin for API CORS                          | `http://localhost:4200`                                                       |
+| `JWT_ACCESS_SECRET`  | Access-token signing secret (at least 32 random characters)  | Set a private random value                                                    |
+| `JWT_REFRESH_SECRET` | Refresh-token signing secret (at least 32 random characters) | Set a different private random value                                          |
 
 Generate local secrets in PowerShell with:
 
@@ -110,6 +110,43 @@ npm.cmd run db:studio       # Open Prisma Studio
 4. Set `WEB_ORIGIN` to the exact Cloudflare Pages site origin and verify the public jobs flow. Render free services may sleep when idle, so the first request after inactivity can be slow.
 
 Do not store uploaded files on Render’s local filesystem. Resume uploads are outside this MVP; add private object storage and short-lived signed links if they are introduced later.
+
+## Frontend configuration
+
+### Git hooks
+
+Husky installs the pre-commit hook automatically during `npm install` / `npm ci`.
+Run `npm.cmd run prepare` once if dependencies were installed before the hook was added.
+The hook runs lint-staged: Prettier formats staged source/documentation files,
+and ESLint fixes and checks staged TypeScript files using the shared root configs.
+Fixes are included in the commit; remaining lint errors block it.
+lint-staged preserves unstaged changes and restores its backup if a task fails.
+Run `npm.cmd run precommit` to run the same checks manually on staged files.
+
+The jobs signal store owns loaded jobs and search state. Applying a search writes
+`keyword`, `location`, `workplace`, `employment`, `experience`, `minSalary`, and
+`maxSalary` to URL query parameters. Reloading, sharing the URL, and browser
+Back/Forward restore the filters. Filtering currently covers the newest 50 loaded jobs.
+
+`npm.cmd run dev` uses `apps/web/src/environments/environment.development.ts`
+for the local API base URL. Production builds use `environment.ts`, defaulting to
+`/api` on the deployment origin. Configure a reverse proxy for that path or set
+`apiBaseUrl` to your deployed API URL before building. Do not put secrets in frontend configuration.
+
+All frontend styles use SCSS. Nx application/component generators default to SCSS.
+Tailwind v4 uses the root `.postcssrc.json` and shared `config/tailwind/theme.scss`;
+new frontend apps should `@use` that theme from their global SCSS entry point.
+The theme scans `apps` and `libs`. Root `prettier.config.cjs` and
+`eslint.config.mjs` apply across the workspace; future apps should inherit these
+without copying them. Shared config files are included in Nx cache inputs.
+
+Frontend checks:
+
+```powershell
+npm.cmd exec nx -- build web
+npm.cmd exec nx -- lint web
+npm.cmd exec nx -- test web
+```
 
 ## MVP build order
 
