@@ -6,3 +6,5 @@ test("API smoke test placeholder", () => {});
 test("Intentional failure to verify the PR merge gate", () => {
   throw new Error("Intentional CI failure: verify merge is blocked, then remove this test.");
 });
+
+//
