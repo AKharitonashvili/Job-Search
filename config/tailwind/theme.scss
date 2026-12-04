@@ -1,0 +1,10 @@
+@use "tailwindcss";
+
+@source "../../apps";
+@source "../../libs";
+
+@theme {
+  --color-brand: #849957;
+  --color-surface: #faf9f6;
+  --font-sans: "DM Sans", sans-serif;
+}

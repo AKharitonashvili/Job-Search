@@ -1,0 +1,6 @@
+node_modules
+dist
+.angular
+.nx
+apps/api/src/generated
+package-lock.json
