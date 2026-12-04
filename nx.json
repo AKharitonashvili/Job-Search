@@ -12,7 +12,13 @@
       "{workspaceRoot}/config/**/*",
       "{workspaceRoot}/.postcssrc.json",
       "{workspaceRoot}/eslint.config.mjs",
-      "{workspaceRoot}/prettier.config.cjs"
+      "{workspaceRoot}/prettier.config.cjs",
+      "{workspaceRoot}/tsconfig.base.json",
+      "{workspaceRoot}/package.json",
+      "{workspaceRoot}/package-lock.json",
+      "{workspaceRoot}/.github/workflows/**/*",
+      "{workspaceRoot}/prisma/**/*",
+      "{workspaceRoot}/prisma.config.ts"
     ]
   },
   "targetDefaults": {
@@ -24,6 +30,7 @@
       "cache": true
     },
     "test": {
+      "inputs": ["default", "^default"],
       "cache": true
     }
   },

@@ -50,7 +50,11 @@
     "test": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsx apps/web/src/app/job-filters.check.ts"
+        "commands": [
+          "node --test apps/web/src/smoke.test.cjs",
+          "tsx apps/web/src/app/job-filters.check.ts"
+        ],
+        "parallel": false
       }
     }
   }

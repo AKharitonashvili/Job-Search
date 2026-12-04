@@ -36,7 +36,14 @@
     },
     "test": {
       "executor": "nx:run-commands",
-      "options": { "command": "tsx apps/api/src/app/jobs-query.check.ts" }
+      "options": {
+        "commands": [
+          "node --test apps/api/src/smoke.test.cjs",
+          "tsx apps/api/src/app/jobs-query.check.ts",
+          "tsx --tsconfig apps/api/tsconfig.app.json apps/api/src/app/jobs-detail.check.ts"
+        ],
+        "parallel": false
+      }
     }
   }
 }

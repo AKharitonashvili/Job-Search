@@ -113,6 +113,40 @@ Do not store uploaded files on Render’s local filesystem. Resume uploads are o
 
 ## Frontend configuration
 
+### Pull request CI
+
+`.github/workflows/pr-tests.yml` runs when a pull request is opened, updated with
+new commits, reopened, or marked ready for review. It compares the PR merge commit
+against the base commit and uses `nx affected -t test` to select applications:
+
+- Changes under `apps/api` run API tests.
+- Changes under `apps/web` run web tests.
+- Shared dependencies/configuration and workflow changes test both apps.
+- Prisma changes test both apps. Documentation-only changes can select no apps.
+
+Both test targets run a blank Node smoke test placeholder plus the existing focused
+checks. They do not need a database or repository secrets. CI generates the Prisma
+client using a dummy connection URL. Superseded runs on the same PR are cancelled.
+
+Run `npm.cmd exec nx -- run-many -t test -p api web` locally, or
+`npm.cmd exec nx -- affected -t test --base=origin/main --head=HEAD` to test changes
+against the main branch. This workflow covers PR checks; deployment is not configured.
+
+### Job details
+
+Select a job title to open `/jobs/:id`. Search query parameters travel with the
+link, so **Back to results** restores the filters and page. The details page shows
+the full description, requirements, company information, location, salary, and dates.
+
+`GET /api/jobs/:id` returns a public job with its company name and description.
+Missing, unpublished, and expired listings return HTTP 404. Private author and
+company membership data are excluded. Frontend errors include a retry action for
+temporary failures and a separate unavailable-job message for HTTP 404.
+
+For deployment, configure the frontend host to serve `index.html` for Angular
+routes such as `/jobs/:id` so direct links and reloads work. Keep `/api` routed to
+the backend. Run `npm.cmd exec nx -- test api` for the job-details checks.
+
 ### Git hooks
 
 Husky installs the pre-commit hook automatically during `npm install` / `npm ci`.
