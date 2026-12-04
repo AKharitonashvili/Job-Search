@@ -1,20 +1,19 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { JobsQuery, jobsWhere } from "./jobs-query";
 
 @Injectable()
 export class JobsService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
-  async list(page: number, limit: number) {
-    const where = {
-      status: "PUBLISHED" as const,
-      OR: [{ closingDate: null }, { closingDate: { gte: new Date() } }],
-    };
+  async list(query: JobsQuery) {
+    const { page, limit } = query;
+    const where = jobsWhere(query);
 
     const [jobs, total] = await Promise.all([
       this.prisma.job.findMany({
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: (page - 1) * limit,
         take: limit,
         select: {
