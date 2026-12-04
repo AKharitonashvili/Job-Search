@@ -1,0 +1,50 @@
+name: Pull request tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  affected-tests:
+    name: Test affected applications
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: "true"
+      HUSKY: "0"
+      NX_DAEMON: "false"
+      NX_BASE: ${{ github.event.pull_request.base.sha }}
+      NX_HEAD: ${{ github.sha }}
+      # Prisma generation needs a URL but these mock tests never connect to it.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/jobsearch_ci
+    steps:
+      - name: Check out PR merge with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.15.0"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npm run db:generate
+
+      - name: Show affected applications
+        run: npx nx show projects --affected --withTarget=test
+
+      - name: Test affected applications
+        run: npx nx affected -t test --parallel=2 --outputStyle=static
