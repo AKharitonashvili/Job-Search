@@ -1,0 +1,210 @@
+<div class="page-shell">
+  <header class="topbar">
+    <a class="brand" href="#top"
+      ><span class="brand-mark">✳</span> goodwork<span class="brand-dot">.</span></a
+    >
+    <nav aria-label="Main navigation">
+      <a class="active" href="#open-roles">Find a job</a><a href="#how-it-works">How it works</a
+      ><a href="#for-employers">For employers</a>
+    </nav>
+    <div class="account-actions">
+      <a class="sign-in" href="#sign-in">Sign in</a
+      ><a class="post-job" href="#for-employers">Post a job <span>↗</span></a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> FIND WORK THAT FEELS RIGHT</div>
+        <h1>Your next chapter<br />starts <span>here.</span></h1>
+        <p>Find thoughtful teams, meaningful work, and the kind of role that helps you grow.</p>
+        <form class="search-bar" (submit)="store.applyFilters($event)">
+          <label class="search-field"
+            ><span class="search-icon" aria-hidden="true">⌕</span
+            ><input
+              aria-label="Job title or keyword"
+              placeholder="Job title, company or keyword"
+              [value]="store.keyword()"
+              (input)="store.setText('keyword', $event)"
+          /></label>
+          <span class="search-divider"></span>
+          <label class="location-field"
+            ><span class="pin-icon" aria-hidden="true">⌖</span
+            ><input
+              aria-label="City or country"
+              placeholder="City or country"
+              [value]="store.location()"
+              (input)="store.setText('location', $event)"
+          /></label>
+          <button type="submit">Search jobs <span>→</span></button>
+        </form>
+        <div class="popular">
+          <span>Try:</span
+          ><button type="button" (click)="store.quickSearch('Product Designer')">
+            Product Designer</button
+          ><button type="button" (click)="store.quickSearch('Frontend Engineer')">
+            Frontend Engineer</button
+          ><button type="button" (click)="store.quickSearch('Marketing')">Marketing</button>
+        </div>
+        <form class="filter-panel" (submit)="store.applyFilters($event)">
+          <div class="filter-heading">
+            <span>Refine your search</span
+            ><button type="button" (click)="store.clearFilters()">Clear all</button>
+          </div>
+          <div class="filter-grid">
+            <label
+              >Work arrangement<select
+                [value]="store.workplace()"
+                (change)="store.setChoice('workplace', $event)"
+              >
+                <option value="">Any arrangement</option>
+                <option value="REMOTE">Remote</option>
+                <option value="HYBRID">Hybrid</option>
+                <option value="ONSITE">On site</option>
+              </select></label
+            >
+            <label
+              >Employment type<select
+                [value]="store.employment()"
+                (change)="store.setChoice('employment', $event)"
+              >
+                <option value="">Any type</option>
+                <option value="FULL_TIME">Full time</option>
+                <option value="PART_TIME">Part time</option>
+                <option value="CONTRACT">Contract</option>
+                <option value="INTERNSHIP">Internship</option>
+                <option value="TEMPORARY">Temporary</option>
+              </select></label
+            >
+            <label
+              >Experience<select
+                [value]="store.experience()"
+                (change)="store.setChoice('experience', $event)"
+              >
+                <option value="">Any level</option>
+                <option value="ENTRY">Entry</option>
+                <option value="JUNIOR">Junior</option>
+                <option value="MID">Mid level</option>
+                <option value="SENIOR">Senior</option>
+                <option value="LEAD">Lead</option>
+                <option value="EXECUTIVE">Executive</option>
+              </select></label
+            >
+            <label
+              >Minimum salary<input
+                type="number"
+                min="0"
+                placeholder="No minimum"
+                [value]="store.minSalary() ?? ''"
+                (input)="store.setSalary('minSalary', $event)"
+            /></label>
+            <label
+              >Maximum salary<input
+                type="number"
+                min="0"
+                placeholder="No maximum"
+                [value]="store.maxSalary() ?? ''"
+                (input)="store.setSalary('maxSalary', $event)"
+            /></label>
+            <button class="apply-filters" type="submit">Apply filters <span>→</span></button>
+          </div>
+          <p class="filter-note">
+            Filters apply to the newest 50 jobs currently loaded from the API.
+          </p>
+        </form>
+      </div>
+      <div class="hero-art" aria-label="Illustration of coworkers working together" role="img">
+        <div class="art-sun"></div>
+        <div class="art-window"><i></i><i></i><i></i><i></i></div>
+        <div class="plant"><i></i><b></b><b></b><b></b><b></b></div>
+        <div class="person person-left">
+          <div class="hair"></div>
+          <div class="head"><i></i></div>
+          <div class="neck"></div>
+          <div class="body"><b></b></div>
+          <div class="arm"></div>
+        </div>
+        <div class="person person-right">
+          <div class="hair"></div>
+          <div class="head"><i></i></div>
+          <div class="neck"></div>
+          <div class="body"><b></b></div>
+          <div class="arm"></div>
+        </div>
+        <div class="desk"></div>
+        <div class="laptop"><span></span></div>
+        <div class="floating-card">
+          <span class="card-spark">✳</span>
+          <div><b>A better fit is out there</b><small>Find your kind of work</small></div>
+          <span class="card-arrow">↗</span>
+        </div>
+        <div class="art-caption"><span class="caption-dot"></span> GOOD WORK, GOOD PEOPLE</div>
+      </div>
+    </section>
+
+    <section class="results-section" id="open-roles" aria-labelledby="results-title">
+      <div class="results-heading scroll-mt-6">
+        <div>
+          <div class="section-kicker">A FRESH START</div>
+          <h2 id="results-title">Open roles worth your next move</h2>
+        </div>
+        <span class="result-count"
+          >{{ store.visibleJobs().length }} shown <span>·</span>
+          {{ store.totalAvailable() }} available</span
+        >
+      </div>
+      @if (store.jobsResource.isLoading()) {
+        <div class="results-message" role="status">Finding the latest opportunities…</div>
+      } @else if (store.jobsResource.error()) {
+        <div class="results-message results-error" role="alert">
+          <strong>Couldn’t load jobs.</strong> Please try again shortly.
+        </div>
+      } @else if (store.visibleJobs().length > 0) {
+        <div class="job-grid">
+          @for (job of store.visibleJobs(); track job.id) {
+            <article class="job-card">
+              <div class="job-card-top">
+                <span class="company-avatar">{{
+                  (job.companyName || job.title).charAt(0).toLocaleUpperCase()
+                }}</span><span class="job-type">{{ store.label(job.workplaceType) }}</span>
+              </div>
+              <h3>{{ job.title }}</h3>
+              <p class="job-company">{{ job.companyName || "Independent employer" }}</p>
+              <div class="job-meta">
+                <span>⌖ {{ job.location || job.country }}</span
+                ><span>{{ store.label(job.employmentType) }}</span
+                ><span>{{ store.label(job.experienceLevel) }}</span>
+              </div>
+              <p class="job-description">{{ job.description }}</p>
+              <div class="job-card-bottom">
+                <span>{{ store.salary(job) }}</span><span>{{
+                  job.createdAt | date: "mediumDate"
+                }}</span>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="results-message">
+          <strong>No roles match those filters yet.</strong>
+          <p>Try a broader search or clear your filters.</p>
+          <button type="button" class="clear-results" (click)="store.clearFilters()">
+            Clear filters
+          </button>
+        </div>
+      }
+    </section>
+
+    <section class="below-fold" id="how-it-works">
+      <div>
+        <div class="section-kicker">A LITTLE MORE HUMAN</div>
+        <h2>Good work changes everything.</h2>
+      </div>
+      <a href="#open-roles">Explore open roles <span>→</span></a>
+    </section>
+  </main>
+  <footer>
+    <span>© 2026 goodwork. Made for what’s next.</span><span>Find your fit <b>✳</b></span>
+  </footer>
+</div>
