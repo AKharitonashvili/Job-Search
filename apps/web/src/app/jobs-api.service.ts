@@ -28,8 +28,10 @@ interface JobsResponse {
 
 @Injectable({ providedIn: "root" })
 export class JobsApiService {
-  readonly jobs = httpResource<JobsResponse>(() => ({
-    url: `${environment.apiBaseUrl}/jobs`,
-    params: { page: 1, limit: 50 },
-  }));
+  load(params: () => Record<string, string | number>) {
+    return httpResource<JobsResponse>(() => ({
+      url: `${environment.apiBaseUrl}/jobs`,
+      params: params(),
+    }));
+  }
 }

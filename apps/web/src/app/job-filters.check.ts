@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { filterParams, parseFilters } from "./job-filters";
+import { filterParams, parseFilters, parsePage } from "./job-filters";
 
 const filters = parseFilters(
   new URLSearchParams(
@@ -28,3 +28,11 @@ assert.ok(
   "Clearing filters removes all search query parameters",
 );
 console.log("Job filter URL checks passed");
+assert.equal(parsePage("2"), 2);
+for (const value of [null, "", "0", "-1", "1.5", "2abc", "Infinity", "1000001"]) {
+  assert.equal(parsePage(value), 1);
+}
+const pagedUrl = new URLSearchParams(serialized);
+pagedUrl.set("page", "3");
+assert.deepEqual(parseFilters(pagedUrl), filters);
+assert.equal(parsePage(pagedUrl.get("page")), 3);

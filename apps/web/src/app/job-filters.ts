@@ -8,6 +8,13 @@ export interface JobFilters {
   maxSalary: number | null;
 }
 
+export function parsePage(value: string | null): number {
+  const page = Number(value);
+  return value && /^\d+$/.test(value) && Number.isSafeInteger(page) && page >= 1 && page <= 1000000
+    ? page
+    : 1;
+}
+
 export function parseFilters(params: { get(name: string): string | null }): JobFilters {
   const choice = (key: string, allowed: string[]) => {
     const value = params.get(key) || "";
