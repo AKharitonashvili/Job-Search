@@ -48,3 +48,20 @@ jobs:
 
       - name: Test affected applications
         run: npx nx affected -t test --parallel=2 --outputStyle=static
+
+  pr-checks:
+    name: PR checks
+    needs: affected-tests
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require successful application tests
+        env:
+          TEST_RESULT: ${{ needs.affected-tests.result }}
+        run: |
+          if [ "$TEST_RESULT" != "success" ]; then
+            echo "Application tests did not succeed: $TEST_RESULT"
+            exit 1
+          fi
+          echo "All affected application tests passed."

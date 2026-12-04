@@ -132,6 +132,28 @@ Run `npm.cmd exec nx -- run-many -t test -p api web` locally, or
 `npm.cmd exec nx -- affected -t test --base=origin/main --head=HEAD` to test changes
 against the main branch. This workflow covers PR checks; deployment is not configured.
 
+#### Require CI before merging and delete merged branches
+
+The workflow publishes a stable **PR checks** check. It fails if the affected-test
+job fails, is cancelled, or is skipped. Documentation-only PRs pass when Nx finds
+no affected applications. A workflow file alone cannot prevent merging; enable
+the following GitHub repository settings with an administrator account:
+
+1. Open [Settings → Branches](https://github.com/AKharitonashvili/Job-Search/settings/branches)
+   and create or edit the protection rule for `main`.
+2. Enable **Require a pull request before merging**, **Require status checks to
+   pass before merging**, and **Require branches to be up to date before merging**.
+3. Select **PR checks** as a required check, using GitHub Actions as the source.
+   Run the updated workflow on a PR once if the check is not listed yet.
+4. Enable **Do not allow bypassing the above settings** so administrators must
+   also wait for CI. Save the rule.
+5. Open [Settings → General](https://github.com/AKharitonashvili/Job-Search/settings)
+   and enable **Automatically delete head branches** under Pull Requests.
+
+Automatic deletion applies to eligible merged head branches; protected branches
+are retained. Fork branches follow the fork repository's deletion setting and permissions.
+These are remote GitHub settings and are not applied by checking out this repository.
+
 ### Job details
 
 Select a job title to open `/jobs/:id`. Search query parameters travel with the
