@@ -1,3 +1,3 @@
-const { test } = require("node:test");
+import { test } from "node:test";
 
 test("Web smoke test placeholder", () => {});

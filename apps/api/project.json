@@ -7,10 +7,18 @@
     "serve": {
       "executor": "@nx/js:node",
       "defaultConfiguration": "development",
-      "options": { "buildTarget": "api:build" },
+      "options": {
+        "buildTarget": "api:build"
+      },
       "configurations": {
-        "development": { "buildTarget": "api:build", "watch": true },
-        "production": { "buildTarget": "api:build:production", "watch": false }
+        "development": {
+          "buildTarget": "api:build",
+          "watch": true
+        },
+        "production": {
+          "buildTarget": "api:build:production",
+          "watch": false
+        }
       }
     },
     "build": {
@@ -20,27 +28,38 @@
         "platform": "node",
         "outputPath": "dist/apps/api",
         "format": ["cjs"],
-        "esbuildOptions": { "outExtension": { ".js": ".js" }, "packages": "external" },
+        "esbuildOptions": {
+          "outExtension": {
+            ".js": ".js"
+          },
+          "packages": "external"
+        },
         "bundle": true,
         "main": "apps/api/src/main.ts",
         "tsConfig": "apps/api/tsconfig.app.json",
         "assets": ["apps/api/src/assets"]
       },
       "configurations": {
-        "production": { "optimization": true, "extractLicenses": true, "generatePackageJson": true }
+        "production": {
+          "optimization": true,
+          "extractLicenses": true,
+          "generatePackageJson": true
+        }
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": { "lintFilePatterns": ["apps/api/**/*.ts"] }
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint apps/api"
+      }
     },
     "test": {
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "node --test apps/api/src/smoke.test.cjs",
-          "tsx apps/api/src/app/jobs-query.check.ts",
-          "tsx --tsconfig apps/api/tsconfig.app.json apps/api/src/app/jobs-detail.check.ts"
+          "tsx apps/api/src/smoke.spec.ts",
+          "tsx apps/api/src/app/jobs-query.spec.ts",
+          "tsx --tsconfig apps/api/tsconfig.app.json apps/api/src/app/jobs-detail.spec.ts"
         ],
         "parallel": false
       }

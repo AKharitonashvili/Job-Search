@@ -12,7 +12,7 @@
       "{workspaceRoot}/config/**/*",
       "{workspaceRoot}/.postcssrc.json",
       "{workspaceRoot}/eslint.config.mjs",
-      "{workspaceRoot}/prettier.config.cjs",
+      "{workspaceRoot}/prettier.config.mjs",
       "{workspaceRoot}/tsconfig.base.json",
       "{workspaceRoot}/package.json",
       "{workspaceRoot}/package-lock.json",
