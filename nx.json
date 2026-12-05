@@ -14,6 +14,7 @@
       "{workspaceRoot}/eslint.config.mjs",
       "{workspaceRoot}/prettier.config.mjs",
       "{workspaceRoot}/tsconfig.base.json",
+      "{workspaceRoot}/tsconfig.eslint.json",
       "{workspaceRoot}/package.json",
       "{workspaceRoot}/package-lock.json",
       "{workspaceRoot}/.github/workflows/**/*",
