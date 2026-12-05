@@ -1,0 +1,70 @@
+<div class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/"
+      ><span class="brand-mark" aria-hidden="true">✳</span>goodwork<span class="brand-dot"
+        >.</span
+      ></a
+    >
+  </header>
+  <main class="auth-layout">
+    <div class="auth-intro">
+      <div class="section-kicker">YOUR NEXT CHAPTER</div>
+      <h1>{{ registering ? 'A fresh start begins here.' : 'Good to see you again.' }}</h1>
+      <p>Meaningful work. Thoughtful teams. A place for what comes next.</p>
+    </div>
+    <section class="auth-card" aria-labelledby="auth-title">
+      <h2 id="auth-title">{{ registering ? 'Create your account' : 'Welcome back' }}</h2>
+      <p>
+        {{ registering ? 'Find your next role or your next great teammate.' : 'Sign in to continue
+        your next chapter.' }}
+      </p>
+      <form (submit)="submit($event)">
+        @if (registering) {
+        <label for="auth-name">Your name</label
+        ><input id="auth-name" autocomplete="name" [formField]="fields.name" />
+        <label for="auth-role">I’m here to</label
+        ><select id="auth-role" [formField]="fields.role">
+          <option value="JOB_SEEKER">Find a job</option>
+          <option value="EMPLOYER">Hire people</option>
+        </select>
+        }
+        <label for="auth-email">Email address</label
+        ><input
+          id="auth-email"
+          type="email"
+          autocomplete="email"
+          aria-describedby="email-help"
+          [formField]="fields.email"
+        />
+        @if (fields.email().touched() && fields.email().invalid()) {
+        <p class="auth-error" id="email-help">Enter a valid email address.</p>
+        } <label for="auth-password">Password</label
+        ><input
+          id="auth-password"
+          type="password"
+          [autocomplete]="registering ? 'new-password' : 'current-password'"
+          aria-describedby="password-help"
+          [formField]="fields.password"
+        />
+        <p class="auth-help" id="password-help">At least 12 characters, up to 72 UTF-8 bytes.</p>
+        @if (error()) {
+        <p class="auth-error" role="alert">{{ error() }}</p>
+        }
+        <button
+          class="auth-submit"
+          type="submit"
+          [disabled]="busy() || !valid()"
+          [attr.aria-busy]="busy()"
+        >
+          {{ busy() ? 'Please wait…' : registering ? 'Create account →' : 'Sign in →' }}
+        </button>
+      </form>
+      <p class="auth-switch">
+        {{ registering ? 'Already have an account?' : 'New to goodwork?' }}
+        <a [routerLink]="registering ? '/login' : '/register'" [queryParams]="{ returnUrl }"
+          >{{ registering ? 'Sign in' : 'Create an account' }}</a
+        >
+      </p>
+    </section>
+  </main>
+</div>
