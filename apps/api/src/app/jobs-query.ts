@@ -1,10 +1,13 @@
 import { BadRequestException } from "@nestjs/common";
+
 import type { Prisma } from "../generated/prisma/client";
 
 export function parseJobsQuery(query: Record<string, unknown>) {
   const text = (key: string) => {
     const value = query[key];
-    if (value == null || value === "") return undefined;
+    if (value === null || value === undefined || value === "") {
+      return undefined;
+    }
     if (typeof value !== "string" || value.length > 200) {
       throw new BadRequestException(`${key} must be a string of at most 200 characters`);
     }
@@ -12,7 +15,9 @@ export function parseJobsQuery(query: Record<string, unknown>) {
   };
   const integer = (key: string, min: number, max: number, fallback?: number) => {
     const value = query[key];
-    if (value == null || value === "") return fallback;
+    if (value === null || value === undefined || value === "") {
+      return fallback;
+    }
     if (
       typeof value !== "string" ||
       !/^\d+$/.test(value) ||
@@ -26,8 +31,12 @@ export function parseJobsQuery(query: Record<string, unknown>) {
   };
   const choice = <T extends string>(key: string, values: T[]) => {
     const value = text(key);
-    if (value === undefined) return undefined;
-    if (!values.includes(value as T)) throw new BadRequestException(`Invalid ${key}`);
+    if (value === undefined) {
+      return undefined;
+    }
+    if (!values.includes(value as T)) {
+      throw new BadRequestException(`Invalid ${key}`);
+    }
     return value as T;
   };
   const minSalary = integer("minSalary", 0, 2147483647);

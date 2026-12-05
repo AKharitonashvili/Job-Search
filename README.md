@@ -238,6 +238,24 @@ and JavaScript configuration files. Source files use `import`/`export`;
 `require()` imports are rejected by ESLint. Generated output under `dist`, `tmp`,
 and the Prisma client directory is excluded. PR checks run this lint command too.
 
+ESLint enforces class ordering: private fields, protected fields, public fields,
+constructor, public methods, protected methods, then private methods. Field order
+within each visibility group preserves initialization dependencies; alphabetical
+sorting is not required. Class members, including constructors, require explicit
+`public`, `protected`, or `private` visibility.
+
+The shared rules also enforce grouped/sorted imports and exports, unused import
+cleanup, `import type`, readonly private fields where possible, strict equality,
+and braces around conditional/loop bodies. Type-aware rules reject unhandled or
+misused promises and awaiting non-promises. `tsconfig.eslint.json` includes app
+source, test files, shared libraries, and Prisma scripts for these checks.
+
+Angular files use the recommended Angular rules plus signals and OnPush checks.
+External HTML and inline component templates receive recommended accessibility
+checks. Pre-commit lints staged HTML too, then formats the result. Run
+`npm.cmd run lint -- --fix` to apply supported automatic fixes; promise handling
+and other behavioral fixes still require review.
+
 The jobs signal store owns loaded jobs and search state. Applying a search writes
 `keyword`, `location`, `workplace`, `employment`, `experience`, `minSalary`, and
 `maxSalary` to URL query parameters. Reloading, sharing the URL, and browser
