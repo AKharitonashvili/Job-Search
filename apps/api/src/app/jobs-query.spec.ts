@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+
 import { BadRequestException } from "@nestjs/common";
+
 import { jobsWhere, parseJobsQuery } from "./jobs-query";
 
 assert.equal(parseJobsQuery({}).page, 1);
@@ -18,8 +20,9 @@ for (const query of [
   { minSalary: "1.5" },
   { maxSalary: "2147483648" },
   { minSalary: "200", maxSalary: "100" },
-])
+]) {
   assert.throws(() => parseJobsQuery(query), BadRequestException);
+}
 
 const now = new Date("2026-12-04T00:00:00Z");
 const where = jobsWhere(

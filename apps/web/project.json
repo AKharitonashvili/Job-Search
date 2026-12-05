@@ -50,7 +50,11 @@
     "test": {
       "executor": "nx:run-commands",
       "options": {
-        "commands": ["tsx apps/web/src/smoke.spec.ts", "tsx apps/web/src/app/job-filters.spec.ts"],
+        "commands": [
+          "tsx apps/web/src/smoke.spec.ts",
+          "tsx apps/web/src/app/auth/auth.spec.ts",
+          "tsx apps/web/src/app/job-filters.spec.ts"
+        ],
         "parallel": false
       }
     }

@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
+
+import { AuthStore } from "./auth/auth.store";
 
 @Component({
   selector: "job-search-root",
@@ -7,4 +9,8 @@ import { RouterOutlet } from "@angular/router";
   template: "<router-outlet />",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppComponent {}
+export class AppComponent {
+  public constructor() {
+    void inject(AuthStore).initialize();
+  }
+}

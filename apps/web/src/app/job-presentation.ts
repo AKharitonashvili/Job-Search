@@ -8,7 +8,12 @@ export function jobLabel(value: string): string {
 }
 
 export function jobSalary(job: JobListing): string {
-  if (job.salaryMin == null && job.salaryMax == null) return "Salary not listed";
+  if (
+    (job.salaryMin === null || job.salaryMin === undefined) &&
+    (job.salaryMax === null || job.salaryMax === undefined)
+  ) {
+    return "Salary not listed";
+  }
   const currency = job.salaryCurrency || "USD";
   const format = (amount: number) =>
     new Intl.NumberFormat(undefined, {
@@ -16,7 +21,13 @@ export function jobSalary(job: JobListing): string {
       currency,
       maximumFractionDigits: 0,
     }).format(amount);
-  if (job.salaryMin != null && job.salaryMax != null)
+  if (
+    job.salaryMin !== null &&
+    job.salaryMin !== undefined &&
+    job.salaryMax !== null &&
+    job.salaryMax !== undefined
+  ) {
     return `${format(job.salaryMin)} – ${format(job.salaryMax)}`;
-  return `${job.salaryMin != null ? format(job.salaryMin) : format(job.salaryMax!)}${job.salaryMin != null ? "+" : " max"}`;
+  }
+  return `${job.salaryMin !== null && job.salaryMin !== undefined ? format(job.salaryMin) : format(job.salaryMax!)}${job.salaryMin !== null && job.salaryMin !== undefined ? "+" : " max"}`;
 }
