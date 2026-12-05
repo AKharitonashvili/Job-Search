@@ -85,7 +85,7 @@ Copy `.env.example` to `.env` for local development. Configure these values in t
 Generate local secrets in PowerShell with:
 
 ```powershell
-node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+node --input-type=module -e "import { randomBytes } from 'node:crypto'; console.log(randomBytes(32).toString('hex'))"
 ```
 
 ## Useful commands
@@ -174,10 +174,12 @@ the backend. Run `npm.cmd exec nx -- test api` for the job-details checks.
 Husky installs the pre-commit hook automatically during `npm install` / `npm ci`.
 Run `npm.cmd run prepare` once if dependencies were installed before the hook was added.
 The hook runs lint-staged: Prettier formats staged source/documentation files,
-and ESLint fixes and checks staged TypeScript files using the shared root configs.
+and ESLint fixes and checks staged TypeScript and JavaScript files using the shared root configs.
 Fixes are included in the commit; remaining lint errors block it.
 lint-staged preserves unstaged changes and restores its backup if a task fails.
 Run `npm.cmd run precommit` to run the same checks manually on staged files.
+
+`npm.cmd run lint` covers source, tests, Prisma scripts, shared libraries, and JavaScript configuration. Generated files are excluded, and `require()` imports are rejected. PR checks run lint before testing affected apps. Tests use the `.spec.ts` suffix.
 
 The jobs signal store owns loaded jobs and search state. Applying a search writes
 `keyword`, `location`, `workplace`, `employment`, `experience`, `minSalary`, and
@@ -209,7 +211,7 @@ for the local API base URL. Production builds use `environment.ts`, defaulting t
 All frontend styles use SCSS. Nx application/component generators default to SCSS.
 Tailwind v4 uses the root `.postcssrc.json` and shared `config/tailwind/theme.scss`;
 new frontend apps should `@use` that theme from their global SCSS entry point.
-The theme scans `apps` and `libs`. Root `prettier.config.cjs` and
+The theme scans `apps` and `libs`. Root `prettier.config.mjs` and
 `eslint.config.mjs` apply across the workspace; future apps should inherit these
 without copying them. Shared config files are included in Nx cache inputs.
 

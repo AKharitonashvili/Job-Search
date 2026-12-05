@@ -8,10 +8,19 @@ export default ts.config(
       "dist/**",
       ".angular/**",
       ".nx/**",
+      "tmp/**",
       "apps/api/src/generated/**",
     ],
   },
   js.configs.recommended,
-  ...ts.configs.recommended,
-  { files: ["**/*.ts"], rules: { "@typescript-eslint/no-explicit-any": "error" } },
+  {
+    files: ["**/*.{js,cjs,mjs,ts}"],
+    plugins: { "@typescript-eslint": ts.plugin },
+    rules: { "@typescript-eslint/no-require-imports": "error" },
+  },
+  {
+    files: ["**/*.ts"],
+    extends: ts.configs.recommended,
+    rules: { "@typescript-eslint/no-explicit-any": "error" },
+  },
 );

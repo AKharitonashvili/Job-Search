@@ -43,6 +43,9 @@ jobs:
       - name: Generate Prisma client
         run: npm run db:generate
 
+      - name: Lint source and shared configuration
+        run: npm run lint
+
       - name: Show affected applications
         run: npx nx show projects --affected --withTarget=test
 

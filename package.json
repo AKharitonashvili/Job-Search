@@ -8,7 +8,7 @@
     "precommit": "lint-staged",
     "dev": "nx run-many -t serve -p web api --parallel --output-style=stream",
     "build": "nx run-many -t build -p web api",
-    "lint": "nx run-many -t lint -p web api",
+    "lint": "eslint .",
     "test": "nx run-many -t test -p web api",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
