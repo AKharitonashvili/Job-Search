@@ -8,8 +8,14 @@
       ><a href="#for-employers">For employers</a>
     </nav>
     <div class="account-actions">
-      <a class="sign-in" href="#sign-in">Sign in</a
-      ><a class="post-job" href="#for-employers">Post a job <span>↗</span></a>
+      @if (auth.user()) {
+      <a class="post-job" routerLink="/account">Your account <span>↗</span></a>
+      } @else {
+      <a class="sign-in" routerLink="/login">Sign in</a>
+      <a class="post-job" routerLink="/register" [queryParams]="{ role: 'EMPLOYER' }"
+        >Hire people <span>↗</span></a
+      >
+      }
     </div>
   </header>
 

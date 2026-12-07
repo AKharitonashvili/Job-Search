@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+
 import { filterParams, parseFilters, parsePage } from "./job-filters";
 
 const filters = parseFilters(
@@ -8,7 +9,9 @@ const filters = parseFilters(
 );
 const serialized = new URLSearchParams();
 for (const [key, value] of Object.entries(filterParams(filters))) {
-  if (value !== null) serialized.set(key, String(value));
+  if (value !== null) {
+    serialized.set(key, String(value));
+  }
 }
 assert.deepEqual(
   parseFilters(serialized),

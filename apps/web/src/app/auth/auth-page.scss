@@ -1,0 +1,93 @@
+@use "../../../../../config/tailwind/breakpoints";
+.auth-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--job-space-64px);
+  align-items: center;
+  padding: var(--job-space-64px) 0;
+}
+h1 {
+  font: var(--job-weight-400) var(--job-text-68px)/var(--job-leading-1-1) var(--font-display);
+  margin: var(--job-space-24px) 0;
+}
+.auth-intro p,
+.auth-card > p {
+  color: var(--color-muted);
+  line-height: var(--job-leading-1-8);
+  font-size: var(--job-text-14px);
+}
+.auth-card {
+  padding: var(--job-space-32px);
+  border: var(--job-border-1px) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-panel);
+  box-shadow: var(--shadow-card);
+}
+h2 {
+  font: var(--job-text-34px) var(--font-display);
+  margin: 0 0 var(--job-space-12px);
+}
+form {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--job-space-24px);
+}
+label {
+  margin: var(--job-space-14px) 0 var(--job-space-7px);
+  font-size: var(--job-text-12px);
+}
+input,
+select {
+  min-width: 0;
+  padding: var(--job-space-12px);
+  border: var(--job-border-1px) solid var(--color-border);
+  border-radius: var(--job-radius-5px);
+  color: var(--color-ink);
+  background: var(--color-surface);
+}
+.auth-help {
+  color: var(--color-muted);
+  font-size: var(--job-text-11px);
+  margin-top: var(--job-space-8px);
+}
+.auth-error {
+  color: var(--color-error);
+  background: var(--color-error-surface);
+  border-radius: var(--job-radius-5px);
+  padding: var(--job-space-12px);
+  font-size: var(--job-text-13px);
+}
+.auth-submit {
+  margin-top: var(--job-space-20px);
+  padding: var(--job-space-14px);
+  background: var(--color-brand);
+  color: var(--color-inverse);
+  border: 0;
+  border-radius: var(--job-radius-5px);
+}
+.auth-submit:disabled {
+  opacity: var(--job-opacity-disabled);
+  cursor: default;
+}
+.auth-switch {
+  margin-top: var(--job-space-24px);
+  font-size: var(--job-text-12px);
+}
+.auth-switch a {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: var(--job-size-4px);
+}
+@media (max-width: breakpoints.$mobile) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+    gap: var(--job-space-24px);
+    padding-top: var(--job-space-32px);
+  }
+  h1 {
+    font-size: var(--job-text-48px);
+  }
+  .auth-card {
+    padding: var(--job-space-24px);
+  }
+}

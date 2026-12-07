@@ -1,6 +1,7 @@
 export type UserRole = "JOB_SEEKER" | "EMPLOYER" | "ADMIN";
 export type JobStatus = "DRAFT" | "PUBLISHED" | "CLOSED";
-export type ApplicationStatus = "NEW" | "REVIEWING" | "SHORTLISTED" | "REJECTED" | "HIRED" | "WITHDRAWN";
+export type ApplicationStatus =
+  "NEW" | "REVIEWING" | "SHORTLISTED" | "REJECTED" | "HIRED" | "WITHDRAWN";
 
 export interface JobSummary {
   id: string;
