@@ -3,8 +3,9 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
-import { JobsApiService } from "./jobs-api.service";
+
 import { jobLabel, jobSalary } from "./job-presentation";
+import { JobsApiService } from "./jobs-api.service";
 
 @Component({
   selector: "job-detail-page",
@@ -15,11 +16,11 @@ import { jobLabel, jobSalary } from "./job-presentation";
 })
 export class JobDetailPage {
   private readonly params = toSignal(inject(ActivatedRoute).paramMap);
-  readonly job = inject(JobsApiService).detail(() => this.params()?.get("id") ?? null);
-  readonly unavailable = computed(() => {
+  public readonly job = inject(JobsApiService).detail(() => this.params()?.get("id") ?? null);
+  public readonly unavailable = computed(() => {
     const error = this.job.error();
     return error instanceof HttpErrorResponse && error.status === 404;
   });
-  readonly label = jobLabel;
-  readonly salary = jobSalary;
+  public readonly label = jobLabel;
+  public readonly salary = jobSalary;
 }

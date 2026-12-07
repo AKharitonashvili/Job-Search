@@ -32,14 +32,14 @@ export interface JobDetail extends JobListing {
 
 @Injectable({ providedIn: "root" })
 export class JobsApiService {
-  detail(id: () => string | null) {
+  public detail(id: () => string | null) {
     return httpResource<JobDetail>(() => {
       const jobId = id();
       return jobId ? `${environment.apiBaseUrl}/jobs/${encodeURIComponent(jobId)}` : undefined;
     });
   }
 
-  load(params: () => Record<string, string | number>) {
+  public load(params: () => Record<string, string | number>) {
     return httpResource<JobsResponse>(() => ({
       url: `${environment.apiBaseUrl}/jobs`,
       params: params(),

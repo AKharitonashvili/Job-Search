@@ -1,10 +1,10 @@
-import { jobLabel, jobSalary } from "./job-presentation";
-import { Injectable, computed, inject, signal } from "@angular/core";
-import { JobsApiService } from "./jobs-api.service";
-
-import { ActivatedRoute, Router } from "@angular/router";
+import { computed, inject, Injectable, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { JobFilters, parseFilters, filterParams, parsePage } from "./job-filters";
+import { ActivatedRoute, Router } from "@angular/router";
+
+import { filterParams, JobFilters, parseFilters, parsePage } from "./job-filters";
+import { jobLabel, jobSalary } from "./job-presentation";
+import { JobsApiService } from "./jobs-api.service";
 
 const emptyFilters = (): JobFilters => ({
   keyword: "",
@@ -18,17 +18,19 @@ const emptyFilters = (): JobFilters => ({
 
 @Injectable({ providedIn: "root" })
 export class JobsStore {
-  readonly keyword = signal("");
-  readonly location = signal("");
-  readonly workplace = signal("");
-  readonly employment = signal("");
-  readonly experience = signal("");
-  readonly minSalary = signal<number | null>(null);
-  readonly maxSalary = signal<number | null>(null);
-  readonly appliedFilters = signal<JobFilters>(emptyFilters());
-  readonly page = signal(1);
-  readonly limit = 20;
-  readonly jobsResource = inject(JobsApiService).load(() => ({
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  public readonly keyword = signal("");
+  public readonly location = signal("");
+  public readonly workplace = signal("");
+  public readonly employment = signal("");
+  public readonly experience = signal("");
+  public readonly minSalary = signal<number | null>(null);
+  public readonly maxSalary = signal<number | null>(null);
+  public readonly appliedFilters = signal<JobFilters>(emptyFilters());
+  public readonly page = signal(1);
+  public readonly limit = 20;
+  public readonly jobsResource = inject(JobsApiService).load(() => ({
     ...Object.fromEntries(
       Object.entries(filterParams(this.appliedFilters())).filter(
         (entry): entry is [string, string | number] => entry[1] !== null,
@@ -37,8 +39,10 @@ export class JobsStore {
     page: this.page(),
     limit: this.limit,
   }));
-  readonly totalPages = computed(() => Math.max(1, Math.ceil(this.totalAvailable() / this.limit)));
-  readonly requestError = computed(() => {
+  public readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.totalAvailable() / this.limit)),
+  );
+  public readonly requestError = computed(() => {
     const error = this.jobsResource.error();
     if (
       error &&
@@ -47,22 +51,25 @@ export class JobsStore {
       error.error !== null &&
       "message" in error.error &&
       typeof error.error.message === "string"
-    )
+    ) {
       return error.error.message;
+    }
     return "Please try again shortly.";
   });
-  readonly totalAvailable = computed(() =>
+  public readonly totalAvailable = computed(() =>
     this.jobsResource.hasValue() ? this.jobsResource.value().pagination.total : 0,
   );
-  readonly visibleJobs = computed(() => {
-    if (!this.jobsResource.hasValue()) return [];
+  public readonly visibleJobs = computed(() => {
+    if (!this.jobsResource.hasValue()) {
+      return [];
+    }
     return this.jobsResource.value().data;
   });
 
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
+  public readonly label = jobLabel;
+  public readonly salary = jobSalary;
 
-  constructor() {
+  public constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const filters = parseFilters(params);
       this.appliedFilters.set(filters);
@@ -77,19 +84,14 @@ export class JobsStore {
     });
   }
 
-  changePage(page: number): void {
-    if (page < 1 || page > this.totalPages() || this.jobsResource.isLoading()) return;
+  public changePage(page: number): void {
+    if (page < 1 || page > this.totalPages() || this.jobsResource.isLoading()) {
+      return;
+    }
     this.navigate(this.appliedFilters(), page);
   }
 
-  private navigate(filters: JobFilters, page = 1): void {
-    void this.router.navigate([], {
-      queryParams: { ...filterParams(filters), page: page > 1 ? page : null },
-      preserveFragment: true,
-    });
-  }
-
-  applyFilters(event: SubmitEvent): void {
+  public applyFilters(event: SubmitEvent): void {
     event.preventDefault();
     this.navigate({
       keyword: this.keyword().trim().toLocaleLowerCase(),
@@ -102,12 +104,12 @@ export class JobsStore {
     });
   }
 
-  quickSearch(term: string): void {
+  public quickSearch(term: string): void {
     this.keyword.set(term);
     this.navigate({ ...this.appliedFilters(), keyword: term });
   }
 
-  clearFilters(): void {
+  public clearFilters(): void {
     this.keyword.set("");
     this.location.set("");
     this.workplace.set("");
@@ -118,26 +120,40 @@ export class JobsStore {
     this.navigate(emptyFilters());
   }
 
-  setText(field: "keyword" | "location", event: Event): void {
+  public setText(field: "keyword" | "location", event: Event): void {
     const value = (event.target as HTMLInputElement).value;
-    if (field === "keyword") this.keyword.set(value);
-    else this.location.set(value);
+    if (field === "keyword") {
+      this.keyword.set(value);
+    } else {
+      this.location.set(value);
+    }
   }
 
-  setChoice(field: "workplace" | "employment" | "experience", event: Event): void {
+  public setChoice(field: "workplace" | "employment" | "experience", event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
-    if (field === "workplace") this.workplace.set(value);
-    else if (field === "employment") this.employment.set(value);
-    else this.experience.set(value);
+    if (field === "workplace") {
+      this.workplace.set(value);
+    } else if (field === "employment") {
+      this.employment.set(value);
+    } else {
+      this.experience.set(value);
+    }
   }
 
-  setSalary(field: "minSalary" | "maxSalary", event: Event): void {
+  public setSalary(field: "minSalary" | "maxSalary", event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     const amount = value ? Number(value) : null;
-    if (field === "minSalary") this.minSalary.set(amount);
-    else this.maxSalary.set(amount);
+    if (field === "minSalary") {
+      this.minSalary.set(amount);
+    } else {
+      this.maxSalary.set(amount);
+    }
   }
 
-  readonly label = jobLabel;
-  readonly salary = jobSalary;
+  private navigate(filters: JobFilters, page = 1): void {
+    void this.router.navigate([], {
+      queryParams: { ...filterParams(filters), page: page > 1 ? page : null },
+      preserveFragment: true,
+    });
+  }
 }

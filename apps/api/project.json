@@ -31,16 +31,17 @@
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
-      "options": { "lintFilePatterns": ["apps/api/**/*.ts"] }
+      "executor": "nx:run-commands",
+      "options": { "command": "eslint apps/api" }
     },
     "test": {
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "node --test apps/api/src/smoke.test.cjs",
-          "tsx apps/api/src/app/jobs-query.check.ts",
-          "tsx --tsconfig apps/api/tsconfig.app.json apps/api/src/app/jobs-detail.check.ts"
+          "tsx apps/api/src/smoke.spec.ts",
+          "tsx --tsconfig apps/api/tsconfig.app.json apps/api/src/auth/auth.spec.ts",
+          "tsx apps/api/src/app/jobs-query.spec.ts",
+          "tsx --tsconfig apps/api/tsconfig.app.json apps/api/src/app/jobs-detail.spec.ts"
         ],
         "parallel": false
       }

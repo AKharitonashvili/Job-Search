@@ -1,12 +1,13 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
+
 import { PrismaService } from "../prisma/prisma.service";
 import { JobsQuery, jobsWhere } from "./jobs-query";
 
 @Injectable()
 export class JobsService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  public constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
-  async detail(id: string) {
+  public async detail(id: string) {
     const job = await this.prisma.job.findFirst({
       where: {
         id,
@@ -31,7 +32,9 @@ export class JobsService {
         company: { select: { name: true, description: true } },
       },
     });
-    if (!job) throw new NotFoundException("This job is no longer available");
+    if (!job) {
+      throw new NotFoundException("This job is no longer available");
+    }
     const { company, createdAt, closingDate, ...details } = job;
     return {
       ...details,
@@ -42,7 +45,7 @@ export class JobsService {
     };
   }
 
-  async list(query: JobsQuery) {
+  public async list(query: JobsQuery) {
     const { page, limit } = query;
     const where = jobsWhere(query);
 

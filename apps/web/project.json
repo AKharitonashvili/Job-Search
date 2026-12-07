@@ -44,15 +44,16 @@
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "eslint apps/web/**/*.ts"
+        "command": "eslint apps/web"
       }
     },
     "test": {
       "executor": "nx:run-commands",
       "options": {
         "commands": [
-          "node --test apps/web/src/smoke.test.cjs",
-          "tsx apps/web/src/app/job-filters.check.ts"
+          "tsx apps/web/src/smoke.spec.ts",
+          "tsx apps/web/src/app/auth/auth.spec.ts",
+          "tsx apps/web/src/app/job-filters.spec.ts"
         ],
         "parallel": false
       }

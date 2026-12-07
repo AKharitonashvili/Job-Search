@@ -41,6 +41,10 @@ If PowerShell says scripts are disabled when you type `npm`, use `npm.cmd` as sh
 
 Run these commands from the repository root (`Job-Search`):
 
+Before starting the API, replace both JWT placeholder secrets in `.env` with
+different private random values (see Environment variables below). Startup rejects
+missing, short, or placeholder secrets. Existing local secrets are preserved.
+
 ```powershell
 npm.cmd install
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
@@ -85,7 +89,7 @@ Copy `.env.example` to `.env` for local development. Configure these values in t
 Generate local secrets in PowerShell with:
 
 ```powershell
-node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+node --input-type=module -e "import { randomBytes } from 'node:crypto'; console.log(randomBytes(32).toString('hex'))"
 ```
 
 ## Useful commands
@@ -112,6 +116,56 @@ npm.cmd run db:studio       # Open Prisma Studio
 Do not store uploaded files on Render’s local filesystem. Resume uploads are outside this MVP; add private object storage and short-lived signed links if they are introduced later.
 
 ## Frontend configuration
+
+### Authentication
+
+Open `/register` to create a **job seeker** or **employer** account, then use
+`/login` and `/account`. Registration creates the corresponding profile with the
+provided name. Full profile editing and employer job management are later features.
+The demo employer in the seed has no usable login password; create a new account.
+
+| Endpoint                  | Behavior                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `POST /api/auth/register` | `{ name, email, password, role }`, with role `JOB_SEEKER` or `EMPLOYER`; returns 201 and signs in |
+| `POST /api/auth/login`    | `{ email, password }`; returns access token and safe user identity                                |
+| `POST /api/auth/refresh`  | Rotates the HttpOnly refresh cookie and returns a new access token                                |
+| `POST /api/auth/logout`   | Revokes the cookie's session and clears the cookie; returns 204                                   |
+| `GET /api/auth/me`        | Requires an access bearer token; returns the current account identity                             |
+
+Emails are normalized to lowercase. Passwords require at least 12 characters and
+at most 72 UTF-8 bytes and are hashed with bcrypt (cost 12). Admin registration is
+not exposed. API routes require authentication by default; public health and job
+GET endpoints use `@Public()`. Use `@Roles("EMPLOYER")` or the other system roles
+to restrict future handlers; API authorization always uses the current database
+account status and role. Frontend route guards are only a navigation convenience.
+
+Access JWTs expire after 15 minutes and stay in browser memory. Refresh tokens
+last 30 days, rotate on use, and are stored only as keyed hashes in PostgreSQL.
+Revoked rows are retained to detect reuse; reusing a revoked refresh token revokes
+all active sessions for that account. Logout immediately invalidates the session's
+access token too. Angular restores the cookie session on reload, coalesces concurrent
+refresh requests, and retries API calls once after a 401. Tokens are not put in
+localStorage, sessionStorage, or URLs.
+
+All auth responses use `Cache-Control: no-store`. Auth requests are limited to 60
+per IP per 15 minutes using an in-process limiter. Mutating auth requests must have
+`Content-Type: application/json` and `Origin` exactly matching `WEB_ORIGIN`,
+including requests from command-line clients. Origin validation also protects the
+cookie-backed endpoints from CSRF. Request logs exclude credentials and tokens.
+
+Cookies default to HttpOnly, SameSite=Lax, and path `/api/auth`; they are always
+Secure in production. Prefer serving the API through `/api` on the frontend origin.
+For a cross-site API, set `AUTH_COOKIE_SAME_SITE=none` and serve over HTTPS with
+`AUTH_COOKIE_SECURE=true`; browser third-party cookie policies may still block this
+deployment layout. `WEB_ORIGIN` must be the exact frontend origin. The in-process
+rate limiter needs a shared store and trusted-proxy configuration when deploying
+multiple instances behind a proxy.
+
+For an existing checkout, run `npm.cmd install`, `npm.cmd run db:generate`, and
+`npm.cmd run db:deploy`, then restart `npm.cmd run dev`. The additive migration
+adds `refresh_tokens.revoked_at` without removing existing data. Authentication
+checks run in both apps' Nx test targets and therefore in the affected-project PR
+workflow. Unit tests use mocked persistence and HTTP; they require no live database.
 
 ### Pull request CI
 
@@ -174,10 +228,33 @@ the backend. Run `npm.cmd exec nx -- test api` for the job-details checks.
 Husky installs the pre-commit hook automatically during `npm install` / `npm ci`.
 Run `npm.cmd run prepare` once if dependencies were installed before the hook was added.
 The hook runs lint-staged: Prettier formats staged source/documentation files,
-and ESLint fixes and checks staged TypeScript files using the shared root configs.
+and ESLint fixes and checks staged TypeScript and JavaScript files using the shared root configs.
 Fixes are included in the commit; remaining lint errors block it.
 lint-staged preserves unstaged changes and restores its backup if a task fails.
 Run `npm.cmd run precommit` to run the same checks manually on staged files.
+
+`npm.cmd run lint` checks workspace source, tests, Prisma scripts, shared libraries,
+and JavaScript configuration files. Source files use `import`/`export`;
+`require()` imports are rejected by ESLint. Generated output under `dist`, `tmp`,
+and the Prisma client directory is excluded. PR checks run this lint command too.
+
+ESLint enforces class ordering: private fields, protected fields, public fields,
+constructor, public methods, protected methods, then private methods. Field order
+within each visibility group preserves initialization dependencies; alphabetical
+sorting is not required. Class members, including constructors, require explicit
+`public`, `protected`, or `private` visibility.
+
+The shared rules also enforce grouped/sorted imports and exports, unused import
+cleanup, `import type`, readonly private fields where possible, strict equality,
+and braces around conditional/loop bodies. Type-aware rules reject unhandled or
+misused promises and awaiting non-promises. `tsconfig.eslint.json` includes app
+source, test files, shared libraries, and Prisma scripts for these checks.
+
+Angular files use the recommended Angular rules plus signals and OnPush checks.
+External HTML and inline component templates receive recommended accessibility
+checks. Pre-commit lints staged HTML too, then formats the result. Run
+`npm.cmd run lint -- --fix` to apply supported automatic fixes; promise handling
+and other behavioral fixes still require review.
 
 The jobs signal store owns loaded jobs and search state. Applying a search writes
 `keyword`, `location`, `workplace`, `employment`, `experience`, `minSalary`, and
@@ -209,7 +286,7 @@ for the local API base URL. Production builds use `environment.ts`, defaulting t
 All frontend styles use SCSS. Nx application/component generators default to SCSS.
 Tailwind v4 uses the root `.postcssrc.json` and shared `config/tailwind/theme.scss`;
 new frontend apps should `@use` that theme from their global SCSS entry point.
-The theme scans `apps` and `libs`. Root `prettier.config.cjs` and
+The theme scans `apps` and `libs`. Root `prettier.config.mjs` and
 `eslint.config.mjs` apply across the workspace; future apps should inherit these
 without copying them. Shared config files are included in Nx cache inputs.
 

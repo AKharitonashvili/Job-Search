@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+
 import { NotFoundException } from "@nestjs/common";
-import type { PrismaService } from "../prisma/prisma.service";
+
 import type { Prisma } from "../generated/prisma/client";
+import type { PrismaService } from "../prisma/prisma.service";
 import { JobsService } from "./jobs.service";
 
 async function check() {
