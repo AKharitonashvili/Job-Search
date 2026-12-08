@@ -53,7 +53,8 @@
         "commands": [
           "tsx apps/web/src/smoke.spec.ts",
           "tsx apps/web/src/app/auth/auth.spec.ts",
-          "tsx apps/web/src/app/job-filters.spec.ts"
+          "tsx apps/web/src/app/job-filters.spec.ts",
+          "tsx apps/web/src/app/profile/profile.spec.ts"
         ],
         "parallel": false
       }

@@ -121,7 +121,28 @@ Do not store uploaded files on Render’s local filesystem. Resume uploads are o
 
 Open `/register` to create a **job seeker** or **employer** account, then use
 `/login` and `/account`. Registration creates the corresponding profile with the
-provided name. Full profile editing and employer job management are later features.
+provided name. Signed-in users can open **Account → Edit your profile** (`/profile`).
+Job seekers can edit their name, location, skills, experience, portfolio, and LinkedIn URL.
+Employers can edit their hiring contact name and create company profiles. Creating a company
+also creates its owner membership. Only its owners can edit company information;
+other company members can view it. Public company pages use `/companies/:id`.
+Employer job management remains a later feature.
+
+Profile API endpoints (bearer authentication except the public company lookup):
+
+- `GET /api/me/profile` and `PATCH /api/me/profile`: the signed-in user's private profile.
+- `GET /api/me/companies`: the employer's memberships and company profiles.
+- `POST /api/companies`: create a company as an employer and become its owner.
+- `PATCH /api/companies/:id`: owner-only editing; unavailable or unowned companies return 404.
+- `GET /api/companies/:id`: public name, description, location, and website; no member data.
+
+PATCH requests preserve omitted fields; use `null` or an empty string to clear optional text
+and URLs, and `[]` to clear skills. Names must contain 1–100 characters. Skills allow up to
+30 items of 1–50 characters each; location allows 120 characters and descriptions/experience
+allow 5,000. Links must use HTTP(S); LinkedIn URLs must belong to `linkedin.com`.
+Unknown fields, including user IDs, roles, and memberships, are rejected.
+The existing Prisma schema supports these fields, so this feature needs no new migration.
+Run the API and web test targets to check validation, ownership, and profile HTTP state.
 The demo employer in the seed has no usable login password; create a new account.
 
 | Endpoint                  | Behavior                                                                                          |

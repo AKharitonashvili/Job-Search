@@ -1,0 +1,185 @@
+<div class="page-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/"><span class="brand-mark" aria-hidden="true">✳</span>goodwork.</a
+    ><a routerLink="/account">Your account →</a>
+  </header>
+  <main class="profile-page">
+    <div class="section-kicker">MAKE YOURSELF KNOWN</div>
+    <h1>Your next chapter,<br />in your own words.</h1>
+    @if (store.profile.isLoading()) {
+    <div class="results-message" role="status">Loading your profile…</div>
+    } @else if (store.profile.error()) {
+    <div class="results-message" role="alert">
+      <strong>Could not load your profile.</strong
+      ><button class="clear-results" type="button" (click)="store.profile.reload()">
+        Try again
+      </button>
+    </div>
+    } @else if (store.profile.hasValue()) {
+    <section class="profile-panel" aria-labelledby="profile-title">
+      <div class="panel-intro">
+        <h2 id="profile-title">
+          {{ auth.user()?.role === 'EMPLOYER' ? 'Your hiring profile' : 'Your professional profile'
+          }}
+        </h2>
+        <p>
+          {{ auth.user()?.role === 'EMPLOYER' ? 'Introduce the person behind your hiring
+          conversations.' : 'Tell future employers about your skills, experience, and work.' }}
+        </p>
+        <p>Your profile is private. Public company information is managed separately.</p>
+      </div>
+      <form (submit)="save($event)">
+        <label for="profile-name"
+          >{{ auth.user()?.role === 'EMPLOYER' ? 'Hiring contact name' : 'Full name' }}</label
+        ><input id="profile-name" autocomplete="name" [formField]="fields.name" /> @if
+        (fields.name().touched() && fields.name().invalid()) {
+        <p class="field-error">Enter a name of 1 to 100 characters.</p>
+        } @if (auth.user()?.role === 'JOB_SEEKER') { <label for="profile-location">Location</label
+        ><input
+          id="profile-location"
+          autocomplete="address-level2"
+          placeholder="Austin, TX"
+          [formField]="fields.location"
+        />
+        <label for="profile-skills">Skills</label
+        ><input
+          id="profile-skills"
+          aria-describedby="skills-help"
+          placeholder="Angular, TypeScript, PostgreSQL"
+          [formField]="fields.skills"
+        />
+        <p class="form-help" id="skills-help">
+          Separate skills with commas. Up to 30 skills, 50 characters each.
+        </p>
+        <label for="profile-experience">Experience</label
+        ><textarea id="profile-experience" rows="6" [formField]="fields.experience"></textarea>
+        <label for="profile-portfolio">Portfolio URL</label
+        ><input
+          id="profile-portfolio"
+          type="url"
+          placeholder="https://your-portfolio.com"
+          [formField]="fields.portfolioUrl"
+        />
+        <label for="profile-linkedin">LinkedIn URL</label
+        ><input
+          id="profile-linkedin"
+          type="url"
+          placeholder="https://www.linkedin.com/in/your-name"
+          [formField]="fields.linkedinUrl"
+        />
+        } @if (error()) {
+        <p class="form-error" role="alert">{{ error() }}</p>
+        } @if (saved()) {
+        <p class="form-success" role="status">Your profile has been saved.</p>
+        }
+        <button
+          class="primary-button"
+          type="submit"
+          [disabled]="saving() || fields().invalid()"
+          [attr.aria-busy]="saving()"
+        >
+          {{ saving() ? 'Saving…' : 'Save profile →' }}
+        </button>
+      </form>
+    </section>
+    } @if (auth.user()?.role === 'EMPLOYER') {
+    <section class="profile-panel" aria-labelledby="companies-title">
+      <div class="panel-intro">
+        <h2 id="companies-title">Your companies</h2>
+        <p>Build a public home for your team. Company owners can edit their information.</p>
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="editCompany()"
+          [disabled]="companySaving()"
+        >
+          Create a company
+        </button>
+      </div>
+      <div>
+        @if (store.companies.isLoading()) {
+        <p role="status">Loading companies…</p>
+        } @else if (store.companies.error()) {
+        <p role="alert">Could not load companies.</p>
+        <button class="clear-results" type="button" (click)="store.companies.reload()">
+          Try again
+        </button>
+        } @else if (store.companies.hasValue()) { @for (company of store.companies.value(); track
+        company.id) {
+        <article class="company-row">
+          <div>
+            <h3><a [routerLink]="['/companies', company.id]">{{ company.name }}</a></h3>
+            <p>
+              {{ company.location || 'Location not listed' }} · {{ company.membershipRole ===
+              'OWNER' ? 'Owner' : 'Hiring manager' }}
+            </p>
+          </div>
+          @if (company.membershipRole === 'OWNER') {
+          <button
+            class="clear-results"
+            type="button"
+            (click)="editCompany(company)"
+            [disabled]="companySaving()"
+          >
+            Edit
+          </button>
+          }
+        </article>
+        } @empty {
+        <p>No companies yet. Create your first company profile.</p>
+        } } @if (companySaved()) {
+        <p class="form-success" role="status">Company profile saved.</p>
+        } @if (companyVisible()) {
+        <form (submit)="saveCompany($event)">
+          <h3>{{ editingCompany() ? 'Edit company' : 'Create company' }}</h3>
+          <label for="company-name">Company name</label
+          ><input id="company-name" autocomplete="organization" [formField]="companyFields.name" />
+          <label for="company-description">About the company</label
+          ><textarea
+            id="company-description"
+            rows="5"
+            [formField]="companyFields.description"
+          ></textarea>
+          <label for="company-location">Location</label
+          ><input
+            id="company-location"
+            placeholder="New York, NY"
+            [formField]="companyFields.location"
+          />
+          <label for="company-website">Website</label
+          ><input
+            id="company-website"
+            type="url"
+            placeholder="https://company.com"
+            [formField]="companyFields.website"
+          />
+          <p class="form-help">
+            Company information is public. Do not include private contact details.
+          </p>
+          @if (companyError()) {
+          <p class="form-error" role="alert">{{ companyError() }}</p>
+          }
+          <div class="form-actions">
+            <button
+              class="primary-button"
+              type="submit"
+              [disabled]="companySaving() || companyFields().invalid()"
+              [attr.aria-busy]="companySaving()"
+            >
+              {{ companySaving() ? 'Saving…' : 'Save company →' }}</button
+            ><button
+              class="secondary-button"
+              type="button"
+              (click)="companyVisible.set(false)"
+              [disabled]="companySaving()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+        }
+      </div>
+    </section>
+    }
+  </main>
+</div>

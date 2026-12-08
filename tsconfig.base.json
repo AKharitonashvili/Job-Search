@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "paths": { "@job-search/shared-types": ["./libs/shared-types/src/index.ts"] },
     "composite": true,
     "declaration": true,
     "declarationMap": true,

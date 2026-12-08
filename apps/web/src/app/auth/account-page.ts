@@ -46,6 +46,16 @@ import { AuthStore, AuthUser } from "./auth.store";
             </p>
           }
           <a class="clear-results" routerLink="/">Browse jobs →</a>
+          @if (auth.user()?.role !== "ADMIN") {
+            <p>
+              <a class="clear-results" routerLink="/profile"
+                >Edit your profile{{
+                  auth.user()?.role === "EMPLOYER" ? " and companies" : ""
+                }}
+                →</a
+              >
+            </p>
+          }
           @if (error()) {
             <p class="auth-error" role="alert">{{ error() }}</p>
           }
