@@ -1,0 +1,132 @@
+@use "../../../../../config/tailwind/breakpoints";
+
+.profile-page {
+  padding: var(--job-space-48px) 0 var(--job-space-64px);
+}
+h1 {
+  font: var(--job-weight-400) var(--job-text-54px)/var(--job-leading-1-1) var(--font-display);
+  margin: var(--job-space-20px) 0 var(--job-space-38px);
+}
+h2 {
+  font: var(--job-text-29px) var(--font-display);
+  margin: 0 0 var(--job-space-16px);
+}
+h3 {
+  font-size: var(--job-text-19px);
+  margin: 0 0 var(--job-space-8px);
+}
+.profile-panel {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: var(--job-space-48px);
+  padding: var(--job-space-32px);
+  margin-bottom: var(--job-space-24px);
+  border: var(--job-border-1px) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-panel);
+  box-shadow: var(--shadow-card);
+}
+p {
+  color: var(--color-muted);
+  font-size: var(--job-text-14px);
+  line-height: var(--job-leading-1-8);
+}
+.panel-intro p {
+  margin-bottom: var(--job-space-20px);
+}
+.company-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+form {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+label {
+  font-size: var(--job-text-12px);
+  margin: var(--job-space-14px) 0 var(--job-space-7px);
+}
+input,
+textarea {
+  width: 100%;
+  padding: var(--job-space-12px);
+  border: var(--job-border-1px) solid var(--color-border);
+  border-radius: var(--job-radius-5px);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  font: inherit;
+}
+textarea {
+  resize: vertical;
+}
+.form-help {
+  margin: var(--job-space-8px) 0;
+  font-size: var(--job-text-11px);
+}
+.primary-button,
+.secondary-button {
+  padding: var(--job-space-12px) var(--job-space-18px);
+  border-radius: var(--job-radius-5px);
+  font-size: var(--job-text-13px);
+}
+.primary-button {
+  margin-top: var(--job-space-20px);
+  border: 0;
+  background: var(--color-brand);
+  color: var(--color-inverse);
+}
+.secondary-button {
+  border: var(--job-border-1px) solid var(--color-border);
+  background: var(--color-panel);
+  color: var(--color-brand);
+}
+button:disabled {
+  opacity: var(--job-opacity-disabled);
+  cursor: default;
+}
+.form-actions {
+  display: flex;
+  gap: var(--job-space-12px);
+  align-items: end;
+  flex-wrap: wrap;
+}
+.form-error,
+.field-error {
+  color: var(--color-error);
+}
+.form-error {
+  padding: var(--job-space-12px);
+  background: var(--color-error-surface);
+  border-radius: var(--job-radius-5px);
+}
+.form-success {
+  color: var(--color-brand);
+}
+.company-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--job-space-20px);
+  padding: var(--job-space-20px) 0;
+  border-bottom: var(--job-border-1px) solid var(--color-border);
+}
+.company-row h3 a {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: var(--job-size-4px);
+}
+.company-row p {
+  margin: 0;
+  font-size: var(--job-text-12px);
+}
+@media (max-width: breakpoints.$mobile) {
+  h1 {
+    font-size: var(--job-text-38px);
+  }
+  .profile-panel {
+    grid-template-columns: 1fr;
+    gap: var(--job-space-24px);
+    padding: var(--job-space-20px);
+  }
+}

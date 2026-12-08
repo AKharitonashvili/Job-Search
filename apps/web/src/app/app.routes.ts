@@ -5,6 +5,17 @@ import { JobSearch } from "./job-search";
 
 export const routes: Routes = [
   {
+    path: "profile",
+    canActivate: [signedInGuard],
+    loadComponent: () => import("./profile/profile-page").then((module) => module.ProfilePage),
+    title: "Your profile | Job-Search",
+  },
+  {
+    path: "companies/:id",
+    loadComponent: () => import("./profile/company-page").then((module) => module.CompanyPage),
+    title: "Company | Job-Search",
+  },
+  {
     path: "login",
     loadComponent: () => import("./auth/auth-page").then((module) => module.AuthPage),
     title: "Sign in | Job-Search",

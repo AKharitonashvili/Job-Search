@@ -41,7 +41,8 @@
           "tsx apps/api/src/smoke.spec.ts",
           "tsx --tsconfig apps/api/tsconfig.app.json apps/api/src/auth/auth.spec.ts",
           "tsx apps/api/src/app/jobs-query.spec.ts",
-          "tsx --tsconfig apps/api/tsconfig.app.json apps/api/src/app/jobs-detail.spec.ts"
+          "tsx --tsconfig apps/api/tsconfig.app.json apps/api/src/app/jobs-detail.spec.ts",
+          "tsx --tsconfig apps/api/tsconfig.app.json apps/api/src/profiles/profiles.spec.ts"
         ],
         "parallel": false
       }

@@ -1,4 +1,12 @@
 export type UserRole = "JOB_SEEKER" | "EMPLOYER" | "ADMIN";
+export type {
+  CandidateProfile,
+  CompanyInput,
+  CompanyProfile,
+  EmployerProfile,
+  MyCompany,
+  MyProfile,
+} from "./profiles";
 export type JobStatus = "DRAFT" | "PUBLISHED" | "CLOSED";
 export type ApplicationStatus =
   "NEW" | "REVIEWING" | "SHORTLISTED" | "REJECTED" | "HIRED" | "WITHDRAWN";
